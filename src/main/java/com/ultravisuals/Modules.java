@@ -158,7 +158,8 @@ public final class Modules {
             .slider("delay", "Затримка (тіки)", 1, 40, 6)
             .slider("health", "Коли HP ≤ (20 = завжди)", 1, 20, 20)
             .flag("replace", "Замінювати предмет", false)
-            .flag("hotbar", "Брати з хотбару", true));
+            .flag("hotbar", "Брати з хотбару", true)
+            .flag("anime", "Аніме-тотем", true));
 
     public static final Module GFX = add(new Module("gfx", "Якість 3D-графіки", "Графіка", true)
             .slider("sides", "Граней у трубках", 3, 10, 8).slider("segments", "Гладкість кіл", 16, 72, 56)
