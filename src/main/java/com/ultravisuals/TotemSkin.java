@@ -16,7 +16,7 @@ final class TotemSkin {
     private static Boolean applied;
 
     static void tick(Minecraft client) {
-        boolean wanted = Modules.AUTO_TOTEM.on("anime");
+        boolean wanted = Modules.ANIME_TOTEM.enabled;
         // Wait until the menu is closed, because switching reloads the resources.
         if (client.player == null || client.gui.screen() != null || Boolean.valueOf(wanted).equals(applied)) return;
         applied = wanted;

@@ -38,6 +38,7 @@ public final class Modules {
     public static final Module HIT = add(new Module("hit", "Ефект удару", "Ефекти", true)
             .color(255, 255, 255).slider("count", "Частинки", 4, 40, 14).fx(1, 120, 180, 255)
             .choice("palette", "Палітра", Art.PALETTE_NAMES).flag("slash", "Дуга розрізу", true).flag("stars", "Зірочки", true));
+    public static final Module ANIME_TOTEM = add(new Module("anime_totem", "Аніме-тотем", "Ефекти", true));
     public static final Module CRIT = add(new Module("crit", "Критичний удар", "Ефекти", true)
             .color(255, 190, 40).slider("count", "Частинки", 8, 60, 28).fx(1, 255, 60, 40)
             .choice("palette", "Палітра", Art.PALETTE_NAMES).flag("slash", "Дуга розрізу", true).flag("stars", "Зірочки", true)
@@ -158,8 +159,7 @@ public final class Modules {
             .slider("delay", "Затримка (тіки)", 1, 40, 6)
             .slider("health", "Коли HP ≤ (20 = завжди)", 1, 20, 20)
             .flag("replace", "Замінювати предмет", false)
-            .flag("hotbar", "Брати з хотбару", true)
-            .flag("anime", "Аніме-тотем", true));
+            .flag("hotbar", "Брати з хотбару", true));
 
     public static final Module GFX = add(new Module("gfx", "Якість 3D-графіки", "Графіка", true)
             .slider("sides", "Граней у трубках", 3, 10, 8).slider("segments", "Гладкість кіл", 16, 72, 56)

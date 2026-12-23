@@ -296,7 +296,7 @@ public final class MenuScreen extends Screen {
                     selected = m;
                     binding = null;
                     settingScroll = 0;
-                    if (event.button() == 0 && mx >= left + 218) {
+                    if (event.button() == 0 && (mx >= left + 218 || m == Modules.ANIME_TOTEM)) {
                         Styles.toggle(m);
                         Config.save();
                     }
