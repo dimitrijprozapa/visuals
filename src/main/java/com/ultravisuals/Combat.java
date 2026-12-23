@@ -174,7 +174,7 @@ public final class Combat {
         Art.ring(style, center, radius, false, alpha);
     }
 
-    private static void note(String text, int color) {
+    static void note(String text, int color) {
         if (NOTES.size() >= 5) NOTES.pollFirst();
         NOTES.addLast(new Note(text, color, time));
     }
@@ -221,8 +221,10 @@ public final class Combat {
             double dx = p.getX() - p.xo, dz = p.getZ() - p.zo;
             String text = String.format("%.1f б/с  |  %s", Math.sqrt(dx * dx + dz * dz) * 20,
                     p.getDirection().getName());
+            HudEdit.begin(g, Modules.SPEED, 6, y - 4, client.font.width(text) + 12, 15);
             Hud.panel(g, 6, y - 4, client.font.width(text) + 12, 15, accent);
             g.text(client.font, text, 12, y, 0xFFFFFFFF);
+            HudEdit.end(g);
         }
         if (Modules.KILLS.enabled && kills > 0) {
             g.centeredText(client.font, "Вбивств: " + kills, w / 2, 6, accent);

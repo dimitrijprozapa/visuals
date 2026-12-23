@@ -22,11 +22,11 @@ public final class Art {
     }
 
     static int ringSegments() {
-        return (int) Modules.GFX.get("segments");
+        return Math.max(16, (int) (Modules.GFX.get("segments") * Perf.scale));
     }
 
     static int sides() {
-        return (int) Modules.GFX.get("sides");
+        return Math.max(3, Math.round(Modules.GFX.get("sides") * Perf.scale));
     }
 
     // ---------------------------------------------------------------- colours

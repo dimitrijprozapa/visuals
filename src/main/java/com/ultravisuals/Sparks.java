@@ -11,7 +11,7 @@ import java.util.Random;
 
 /** Own particles with simple physics: hot sparks, soft smoke, light flashes and shockwaves. Bounded. */
 public final class Sparks {
-    private enum Kind { SPARK, SMOKE, FLASH, WAVE }
+    private enum Kind { SPARK, SMOKE, FLASH, WAVE, CHIP }
 
     private static final class Bit {
         Kind kind;
@@ -47,7 +47,7 @@ public final class Sparks {
             add(Kind.FLASH, at, new Vec3(0, 0, 0), Art.color(m, 0), 5, 0.7f * power);
         }
         if (Modules.GFX.on("sparks")) {
-            int n = Math.round(count * Modules.GFX.get("amount"));
+            int n = Math.round(count * Modules.GFX.get("amount") * Perf.scale);
             for (int i = 0; i < n; i++) {
                 double v = (0.12 + RANDOM.nextDouble() * 0.28) * power;
                 add(Kind.SPARK, at, direction().scale(v).add(0, 0.08 * power, 0), Art.color(m, RANDOM.nextFloat()),
@@ -60,6 +60,11 @@ public final class Sparks {
                         Art.mix(Art.color(m, 0), 0xFF808088, 0.75f), 18 + RANDOM.nextInt(14), 0.18f * power);
             }
         }
+    }
+
+    /** A solid little piece that falls and bounces. */
+    static void chip(Vec3 at, Vec3 speed, int color, int life, float size) {
+        add(Kind.CHIP, at, speed, color, life, size);
     }
 
     static void shockwave(Vec3 at, int color, float radius) {
@@ -105,7 +110,7 @@ public final class Sparks {
                 continue;
             }
             b.old = b.pos;
-            if (b.kind == Kind.SPARK) {
+            if (b.kind == Kind.SPARK || b.kind == Kind.CHIP) {
                 b.speed = b.speed.scale(0.93).add(0, -0.022, 0);
                 Vec3 next = b.pos.add(b.speed);
                 BlockPos block = BlockPos.containing(next);
@@ -134,6 +139,8 @@ public final class Sparks {
                     Art.line(tail, at, Module.alpha(c, left), 2.5f * left + 1, false);
                     Art.disc(at, b.size * (0.5f + left), Module.alpha(c, left), 6);
                 }
+                case CHIP -> Art.crystal(at, b.size, b.size, b.age * 0.4 + partial * 0.4,
+                        Module.alpha(b.color, Math.min(1f, left * 2)), false);
                 case SMOKE -> Art.glow(at, b.size * (0.6f + t * 1.6f), Module.alpha(b.color, left * 0.4f));
                 case FLASH -> {
                     Art.glow(at, b.size * (0.5f + t), Module.alpha(b.color, left));

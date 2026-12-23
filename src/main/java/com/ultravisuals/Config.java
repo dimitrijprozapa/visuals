@@ -16,6 +16,7 @@ public final class Config {
     private static final class Entry {
         boolean enabled;
         int key = -1;
+        int hudX, hudY;
         Map<String, Float> values = new LinkedHashMap<>();
     }
 
@@ -39,6 +40,8 @@ public final class Config {
                 if (e == null) continue;
                 m.enabled = e.enabled;
                 m.key = e.key;
+                m.hudX = e.hudX;
+                m.hudY = e.hudY;
                 if (e.values == null) continue;
                 e.values.forEach((k, v) -> {
                     Module.Setting s = m.settings.get(k);
@@ -62,6 +65,8 @@ public final class Config {
             Entry e = new Entry();
             e.enabled = m.enabled;
             e.key = m.key;
+            e.hudX = m.hudX;
+            e.hudY = m.hudY;
             m.settings.forEach((k, s) -> e.values.put(k, s.value));
             data.modules.put(m.id, e);
         }

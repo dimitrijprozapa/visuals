@@ -8,7 +8,10 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -59,6 +62,16 @@ public final class UltraVisuals implements ClientModInitializer {
                 return;
             }
             if (!(screen instanceof ChatScreen)) return;
+            // Registered first, so grabbing a HUD element wins over the hand editor.
+            ScreenMouseEvents.allowMouseClick(screen).register((current, event) ->
+                    !HudEdit.click(event.x(), event.y(), event.button()));
+            ScreenMouseEvents.allowMouseRelease(screen).register((current, event) -> {
+                HudEdit.release();
+                return true;
+            });
+            ScreenEvents.afterExtract(screen).register((current, g, mouseX, mouseY, delta) ->
+                    HudEdit.frame(g, mouseX, mouseY, current.width, current.height));
+            ScreenEvents.remove(screen).register(current -> HudEdit.release());
             long[] last = {0};
             ScreenMouseEvents.allowMouseClick(screen).register((current, event) -> {
                 boolean right = event.x() > current.width * 0.55;
@@ -89,6 +102,9 @@ public final class UltraVisuals implements ClientModInitializer {
             AutoTotem.tick(client);
             Sparks.tick(client.level, client.isPaused());
             Weather.tick(client.level, client.player, client.isPaused());
+            Perf.tick(client);
+            NewHud.tick(client);
+            NewFx.tick(client);
         });
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             Minecraft client = Minecraft.getInstance();
@@ -96,6 +112,15 @@ public final class UltraVisuals implements ClientModInitializer {
             WorldVisuals.render(client);
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ID, "hud"), Hud::render);
+        ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> NewFx.broke(level, pos, state));
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() && player == Minecraft.getInstance().player && !player.isSpectator()
+                    && player.getItemInHand(hand).getItem() instanceof BlockItem) {
+                var pos = hit.getBlockPos().relative(hit.getDirection());
+                if (level.getBlockState(pos).isAir()) NewFx.placed(pos);
+            }
+            return InteractionResult.PASS; // never changes the click itself
+        });
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (level.isClientSide() && player == Minecraft.getInstance().player && !player.isSpectator()) {
                 Effects.attack(Minecraft.getInstance(), entity);

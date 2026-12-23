@@ -38,6 +38,8 @@ public final class WorldVisuals {
             if (Modules.AURA.enabled && Modules.AURA.pick("style") > 0) Cosmetics.aura(client.player, partial);
         }
         Combat.world(client, partial);
+        NewFx.world(client, partial);
+        Sky.world(client, partial);
         Finder.world(client, partial);
     }
 

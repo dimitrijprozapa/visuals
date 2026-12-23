@@ -130,6 +130,7 @@ public final class Extras {
         if (Modules.KEYS.enabled) {
             int x = 6, y = 30;
             var o = client.options;
+            HudEdit.begin(g, Modules.KEYS, x, y, 64, 86);
             key(client, g, "W", x + 22, y, 20, o.keyUp.isDown(), accent);
             key(client, g, "A", x, y + 22, 20, o.keyLeft.isDown(), accent);
             key(client, g, "S", x + 22, y + 22, 20, o.keyDown.isDown(), accent);
@@ -137,22 +138,29 @@ public final class Extras {
             key(client, g, "ЛКМ " + LEFT.size(), x, y + 44, 31, l, accent);
             key(client, g, "ПКМ " + RIGHT.size(), x + 33, y + 44, 31, r, accent);
             key(client, g, "Пробіл", x, y + 66, 64, o.keyJump.isDown(), accent);
+            HudEdit.end(g);
         }
         if (Modules.ARMOR.enabled) {
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
                     EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
             int y = g.guiHeight() - 100;
+            HudEdit.begin(g, Modules.ARMOR, 6, y, 40, 90);
             for (EquipmentSlot slot : slots) {
                 ItemStack stack = client.player.getItemBySlot(slot);
                 if (stack.isEmpty()) continue;
                 g.item(stack, 6, y);
                 g.itemDecorations(client.font, stack, 6, y);
                 if (stack.isDamageableItem()) {
-                    g.text(client.font, Integer.toString(stack.getMaxDamage() - stack.getDamageValue()),
-                            26, y + 4, 0xFFFFFFFF);
+                    int left = stack.getMaxDamage() - stack.getDamageValue();
+                    float part = (float) left / Math.max(1, stack.getMaxDamage());
+                    // Green when whole, yellow in the middle, red when nearly broken.
+                    int color = part > 0.5f ? Art.mix(0xFFFFD030, 0xFF50F080, part * 2 - 1)
+                            : Art.mix(0xFFFF3040, 0xFFFFD030, part * 2);
+                    g.text(client.font, Integer.toString(left), 26, y + 4, color);
                 }
                 y += 18;
             }
+            HudEdit.end(g);
         }
     }
 

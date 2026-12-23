@@ -17,6 +17,12 @@ public final class Styles {
         add("style_purple", "Фіолетово-синій", true, null);
         Module anime = add("style_anime", "Аніме", false, new int[]{0xB45CFF, 0xFF6FD8});
         anime.choice("picture", "Фон меню", "Фото 1", "Фото 2");
+        add("style_blood", "Кривавий", false, new int[]{0xFF2038, 0xFF8A20});
+        add("style_ice", "Крижаний", false, new int[]{0x50C8FF, 0xE8FAFF});
+        add("style_toxic", "Токсичний", false, new int[]{0x60FF30, 0xE0FF20});
+        add("style_gold", "Золотий", false, new int[]{0xFFC030, 0xFFF2B0});
+        add("style_sakura", "Сакура", false, new int[]{0xFF8CBE, 0xFFE4F0});
+        add("style_ocean", "Океан", false, new int[]{0x1060FF, 0x20F0C8});
         // A new style is one line: id, name, false, then the main and the second color.
         // add("style_red", "Червоний", false, new int[]{0xFF3040, 0xFF9020});
     }
@@ -56,6 +62,10 @@ public final class Styles {
 
     /** Turns a function on or off; turning a style on turns the other styles off. */
     static void toggle(Module m) {
+        if (m.category.equals(Presets.CATEGORY)) { // a button, not a switch
+            Presets.apply(m);
+            return;
+        }
         m.enabled = !m.enabled;
         if (m.enabled && m.category.equals(CATEGORY)) {
             for (Module other : COLORS.keySet()) {

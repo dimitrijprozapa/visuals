@@ -8,7 +8,7 @@ public final class Modules {
     public static final String PREMIUM = "Преміум";
     /** Set once the promo code has been entered; saved in the config. */
     public static boolean premiumUnlocked;
-    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Преміум"};
+    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Пресети", "Преміум"};
 
     public static final Module BLOCK = add(new Module("block", "Підсвітка блока", "Світ", true)
             .color(90, 200, 255).slider("width", "Товщина", 1, 8, 2.5f).slider("fill", "Заливка", 0, 120, 35).fx(0, 190, 90, 255));
@@ -46,7 +46,8 @@ public final class Modules {
     public static final Module JUMP = add(new Module("jump", "Кільце стрибка", "Ефекти", true)
             .color(80, 220, 255).slider("size", "Радіус", 0.5f, 3, 1.4f).choice("style", "Варіант", "Кільце", "Подвійне", "Частинки").fx(2, 160, 90, 255));
 
-    public static final Module INFO = add(new Module("info", "Інфопанель", "HUD", true));
+    public static final Module INFO = add(new Module("info", "Інфопанель", "HUD", true)
+            .flag("ping", "Пінг", true).flag("clock", "Годинник", true));
     public static final Module LIST = add(new Module("list", "Список функцій", "HUD", true));
     public static final Module THEME = add(new Module("theme", "Тема та RGB", "HUD", true)
             .color(125, 110, 255).slider("speed", "Швидкість RGB", 0.02f, 1.5f, 0.2f));
@@ -161,6 +162,48 @@ public final class Modules {
             .slider("shade", "Сила затінення", 0, 1, 0.7f)
             .flag("sparks", "Іскри з фізикою", true).flag("smoke", "Дим і пил", true)
             .flag("flashes", "Спалахи світла", true).slider("amount", "Кількість частинок", 0.2f, 2.5f, 1));
+
+    public static final Module POTIONS = add(new Module("potions", "Зілля та ефекти", "HUD", true));
+    public static final Module WARN = add(new Module("warn", "Попередження", "HUD", true)
+            .slider("health", "HP для тривоги", 2, 12, 6).slider("durability", "Міцність, %", 3, 30, 10)
+            .flag("sound", "Звук", true));
+    public static final Module COUNTER = add(new Module("counter", "Лічильник предметів", "HUD", true));
+    public static final Module DIRECTION = add(new Module("direction", "Напрямок шкоди", "HUD", true)
+            .color(255, 50, 60).slider("radius", "Радіус", 20, 80, 38));
+
+    public static final Module PROJECTILES = add(new Module("projectiles", "Сліди стріл і перлин", "Ефекти", true)
+            .color(90, 220, 255).slider("length", "Довжина", 5, 40, 18).slider("width", "Товщина", 1, 6, 2)
+            .fx(1, 190, 90, 255));
+    public static final Module LANDING = add(new Module("landing", "Пил при приземленні", "Ефекти", true)
+            .color(235, 225, 205).slider("size", "Масштаб", 0.5f, 2, 1));
+    public static final Module BLOCKFX = add(new Module("blockfx", "Ефекти блоків", "Ефекти", true)
+            .color(120, 220, 255).slider("count", "Уламки", 6, 40, 18));
+    public static final Module CAPE = add(new Module("cape", "Плащ (вигляд 3-ї особи)", "Ефекти", false)
+            .color(120, 30, 200).slider("length", "Довжина", 0.6f, 1.3f, 0.95f)
+            .slider("speed", "Швидкість хвиль", 0.2f, 3, 1).flag("emblem", "Емблема", true)
+            .flag("grad", "Градієнт 2 кольорів", true).slider("spin", "Швидкість градієнта", 0, 3, 0.4f)
+            .slider("r2", "Колір 2: червоний", 0, 255, 30).slider("g2", "Колір 2: зелений", 0, 255, 90)
+            .slider("b2", "Колір 2: синій", 0, 255, 220));
+
+    public static final Module AURORA = add(new Module("aurora", "Північне сяйво", "Світ", false)
+            .color(60, 255, 160).slider("strength", "Яскравість", 0.2f, 1, 0.7f).slider("speed", "Швидкість", 0.2f, 3, 1)
+            .flag("grad", "Градієнт 2 кольорів", true).slider("spin", "Швидкість градієнта", 0, 3, 0.3f)
+            .slider("r2", "Колір 2: червоний", 0, 255, 150).slider("g2", "Колір 2: зелений", 0, 255, 80)
+            .slider("b2", "Колір 2: синій", 0, 255, 255));
+    public static final Module METEORS = add(new Module("meteors", "Падаючі зірки", "Світ", false)
+            .color(180, 220, 255).slider("count", "Кількість", 1, 12, 5));
+    public static final Module FIREFLIES = add(new Module("fireflies", "Світлячки", "Світ", false)
+            .color(210, 255, 110).slider("density", "Щільність", 0.1f, 1, 0.5f));
+    public static final Module MOOD = add(new Module("mood", "Атмосфера екрана", "Світ", false)
+            .choice("style", "Настрій", "Захід сонця", "Ніч", "Світанок", "Крижана", "Зловісна")
+            .slider("strength", "Сила", 0.1f, 1, 0.5f).flag("vignette", "Темні краї", true));
+
+    public static final Module AUTO_FPS = add(new Module("auto_fps", "Авто-якість (FPS)", "Графіка", true)
+            .slider("fps", "Бажаний FPS", 30, 144, 50));
+
+    public static final Module PRESET_PVP = add(new Module("preset_pvp", "Застосувати: PvP", "Пресети", false));
+    public static final Module PRESET_BEAUTY = add(new Module("preset_beauty", "Застосувати: Красивий", "Пресети", false));
+    public static final Module PRESET_WEAK = add(new Module("preset_weak", "Застосувати: Слабкий ПК", "Пресети", false));
 
     static {
         Styles.register();

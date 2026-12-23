@@ -28,6 +28,8 @@ public final class Module {
     public final String id, name, category;
     public boolean enabled;
     public int key = -1;
+    /** How far a HUD element was dragged from its default place. */
+    public int hudX, hudY;
     public final Map<String, Setting> settings = new LinkedHashMap<>();
 
     Module(String id, String name, String category, boolean enabled) {
