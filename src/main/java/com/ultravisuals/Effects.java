@@ -1,0 +1,132 @@
+package com.ultravisuals;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayDeque;
+import java.util.Iterator;
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Tick-based state for all effects. Every collection is bounded. */
+public final class Effects {
+    public static final class Ring {
+        public final Vec3 center;
+        public final float radius;
+        public final Module style;
+        public int age;
+
+        Ring(Vec3 center, float radius, Module style) {
+            this.center = center;
+            this.radius = radius;
+            this.style = style;
+        }
+    }
+
+    public static final int RING_LIFE = 12;
+    public static final ArrayDeque<Vec3> TRAIL = new ArrayDeque<>();
+    public static final ArrayDeque<Ring> RINGS = new ArrayDeque<>();
+    public static float damageFlash;
+    public static int hitMarker;
+    private static ClientLevel lastLevel;
+    private static boolean wasOnGround;
+    private static int lastHurt;
+
+    static void tick(Minecraft client) {
+        LocalPlayer player = client.player;
+        ClientLevel level = client.level;
+        if (level != lastLevel) {
+            TRAIL.clear();
+            RINGS.clear();
+            damageFlash = 0;
+            hitMarker = 0;
+            lastHurt = 0;
+            lastLevel = level;
+        }
+        if (player == null || level == null || client.isPaused()) return;
+
+        for (Iterator<Ring> it = RINGS.iterator(); it.hasNext(); ) {
+            if (++it.next().age >= RING_LIFE) it.remove();
+        }
+        if (hitMarker > 0) hitMarker--;
+        damageFlash *= 0.85f;
+        if (player.hurtTime > lastHurt) damageFlash = 1f;
+        lastHurt = player.hurtTime;
+
+        if (Modules.TRAIL.enabled && player.position().distanceToSqr(player.xo, player.yo, player.zo) > 0.002) {
+            TRAIL.addLast(player.position().add(0, 0.1, 0));
+        } else {
+            TRAIL.pollFirst();
+        }
+        while (TRAIL.size() > (int) Modules.TRAIL.get("length")) TRAIL.pollFirst();
+
+        boolean onGround = player.onGround();
+        if (Modules.JUMP.enabled && wasOnGround && !onGround && player.getDeltaMovement().y > 0) {
+            ring(player.position().add(0, 0.05, 0), Modules.JUMP.get("size"), Modules.JUMP);
+        }
+        wasOnGround = onGround;
+
+        if (Modules.FLUID.enabled) shimmer(player, level);
+    }
+
+    private static void ring(Vec3 center, float radius, Module style) {
+        if (RINGS.size() >= 24) RINGS.pollFirst();
+        RINGS.addLast(new Ring(center, radius, style));
+    }
+
+    private static void shimmer(LocalPlayer player, ClientLevel level) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < (int) Modules.FLUID.get("density"); i++) {
+            pos.set(player.getBlockX() + random.nextInt(-12, 13),
+                    player.getBlockY() + random.nextInt(-5, 4),
+                    player.getBlockZ() + random.nextInt(-12, 13));
+            FluidState fluid = level.getFluidState(pos);
+            if (fluid.isEmpty() || !level.getBlockState(pos.above()).isAir()) continue;
+            double x = pos.getX() + random.nextDouble();
+            double y = pos.getY() + fluid.getHeight(level, pos) + 0.02;
+            double z = pos.getZ() + random.nextDouble();
+            if (fluid.is(FluidTags.WATER)) {
+                level.addParticle(new DustParticleOptions(0xBFF4FF, 0.6f), x, y, z, 0, 0, 0);
+            } else if (fluid.is(FluidTags.LAVA)) {
+                level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0, 0.015, 0);
+            }
+        }
+    }
+
+    static void attack(Minecraft client, Entity target) {
+        LocalPlayer player = client.player;
+        ClientLevel level = client.level;
+        if (player == null || level == null || !(target instanceof LivingEntity)) return;
+        // Visual estimate of a vanilla critical hit; the server stays authoritative.
+        boolean crit = player.getAttackStrengthScale(0.5f) > 0.9f && player.fallDistance > 0
+                && !player.onGround() && !player.onClimbable() && !player.isInWater()
+                && !player.isPassenger() && !player.isSprinting();
+        Module style = crit && Modules.CRIT.enabled ? Modules.CRIT : Modules.HIT;
+        if (!style.enabled) return;
+        hitMarker = 6;
+        Vec3 c = target.position().add(0, target.getBbHeight() * 0.6, 0);
+        ring(c, target.getBbWidth() + (style == Modules.CRIT ? 0.8f : 0.3f), style);
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        DustParticleOptions dust = new DustParticleOptions(style.argb(0) & 0xFFFFFF, 1.0f);
+        for (int i = 0; i < (int) style.get("count"); i++) {
+            level.addParticle(dust, c.x + r.nextGaussian() * 0.35, c.y + r.nextGaussian() * 0.35,
+                    c.z + r.nextGaussian() * 0.35, 0, 0, 0);
+            if (style == Modules.CRIT && i % 3 == 0) {
+                level.addParticle(ParticleTypes.CRIT, c.x, c.y, c.z,
+                        r.nextGaussian() * 0.4, r.nextDouble() * 0.4, r.nextGaussian() * 0.4);
+            }
+        }
+    }
+
+    private Effects() {
+    }
+}

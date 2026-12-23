@@ -1,0 +1,61 @@
+package com.ultravisuals;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public final class UltraVisuals implements ClientModInitializer {
+    public static final String ID = "ultravisuals";
+    public static final Logger LOG = LoggerFactory.getLogger(ID);
+    private final Set<Module> held = new HashSet<>();
+
+    @Override
+    public void onInitializeClient() {
+        Config.load();
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
+        KeyMapping menu = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.ultravisuals.menu", InputConstants.KEY_RSHIFT, category));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (menu.consumeClick()) {
+                if (client.gui.screen() == null) client.gui.setScreen(new MenuScreen());
+            }
+            moduleKeys(client);
+            Effects.tick(client);
+        });
+        LevelRenderEvents.BEFORE_GIZMOS.register(context -> WorldVisuals.render(Minecraft.getInstance()));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ID, "hud"), Hud::render);
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (level.isClientSide() && player == Minecraft.getInstance().player && !player.isSpectator()) {
+                Effects.attack(Minecraft.getInstance(), entity);
+            }
+            return InteractionResult.PASS; // never changes the attack itself
+        });
+    }
+
+    private void moduleKeys(Minecraft client) {
+        for (Module m : Modules.ALL) {
+            boolean down = m.key >= 0 && client.gui.screen() == null
+                    && InputConstants.isKeyDown(client.getWindow(), m.key);
+            if (!down) {
+                held.remove(m);
+            } else if (held.add(m)) {
+                m.enabled = !m.enabled;
+                Config.save();
+            }
+        }
+    }
+}
