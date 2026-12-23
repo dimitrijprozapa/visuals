@@ -29,23 +29,14 @@ public final class Config {
         return FabricLoader.getInstance().getConfigDir().resolve("ultravisuals.json");
     }
 
-    /** A config saved by the player himself, separate from the automatic one. */
-    private static Path slot(int number) {
-        return FabricLoader.getInstance().getConfigDir().resolve("ultravisuals-slot" + number + ".json");
-    }
-
     public static void load() {
         read(file(), true);
     }
 
-    static boolean loadSlot(int number) {
-        if (!read(slot(number), false)) return false;
+    static boolean loadProfile(Path path) {
+        if (!read(path, false)) return false;
         save(); // the loaded settings become the current ones
         return true;
-    }
-
-    static boolean saveSlot(int number) {
-        return write(slot(number));
     }
 
     private static boolean read(Path path, boolean startup) {
@@ -56,8 +47,6 @@ public final class Config {
             // Only the automatic config remembers whether premium was unlocked.
             if (startup) Modules.premiumUnlocked = data.premium;
             for (Module m : Modules.ALL) {
-                // Loading a slot must not change the keys of the preset and config buttons.
-                if (!startup && m.category.equals(Presets.CATEGORY)) continue;
                 Entry e = data.modules.get(m.id);
                 if (e == null) continue;
                 m.enabled = e.enabled;
@@ -86,7 +75,7 @@ public final class Config {
         write(file());
     }
 
-    private static boolean write(Path path) {
+    static boolean write(Path path) {
         Data data = new Data();
         data.premium = Modules.premiumUnlocked;
         for (Module m : Modules.ALL) {

@@ -187,8 +187,11 @@ public final class Art {
 
     /** Soft light: stacked discs, so the middle is bright and the edge fades away. */
     static void glow(Vec3 center, float radius, int color) {
-        for (int i = 0; i < 5; i++) {
-            disc(center, radius * (1 - i * 0.18f), Module.alpha(color, 0.12f + i * 0.04f), 12);
+        // More, thinner layers hide the rings; the middle keeps about the same brightness.
+        int layers = Math.max(5, Math.round(9 * Perf.scale));
+        float each = 1 - (float) Math.pow(0.32, 1.0 / layers);
+        for (int i = 0; i < layers; i++) {
+            disc(center, radius * (1 - (float) i / layers), Module.alpha(color, each), 16);
         }
     }
 

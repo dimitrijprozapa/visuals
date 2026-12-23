@@ -278,6 +278,10 @@ public final class MenuScreen extends Screen {
                     ask(true);
                     return true;
                 }
+                if (c.equals("Конфіги")) { // its own window, not a list of functions
+                    net.minecraft.client.Minecraft.getInstance().gui.setScreen(new ConfigScreen(this));
+                    return true;
+                }
                 category = c;
                 search.setValue("");
                 listScroll = 0;

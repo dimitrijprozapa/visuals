@@ -49,12 +49,15 @@ public final class Hearts {
     }
 
     /** A health bar for the panel, solid or cut into ten pieces; absorption is a gold strip. */
-    static void hudBar(GuiGraphicsExtractor g, int x, int y, float health, float max, float gold, boolean cut) {
+    static void hudBar(GuiGraphicsExtractor g, int x, int y, float health, float lost, float max, float gold, boolean cut) {
         int parts = cut ? 10 : 1, width = 118 / parts, gap = cut ? 2 : 0;
         float filled = Math.max(0, Math.min(1, health / Math.max(1, max))) * parts;
+        float trail = Math.max(0, Math.min(1, lost / Math.max(1, max))) * parts;
         for (int i = 0; i < parts; i++) {
             int left = x + i * width;
             g.fill(left, y, left + width - gap, y + 6, 0xFF46202A);
+            float ghost = Math.min(1, trail - i);
+            if (ghost > 0) g.fill(left, y, left + Math.round((width - gap) * ghost), y + 6, 0xFFFFD8D8);
             float part = Math.min(1, filled - i);
             if (part > 0) g.fill(left, y, left + Math.round((width - gap) * part), y + 6, main(health, max));
         }
@@ -62,8 +65,8 @@ public final class Hearts {
     }
 
     /** Pixel hearts for the target panel. Returns the height used. */
-    static int hud(GuiGraphicsExtractor g, int x, int y, float health, float max, float gold) {
-        int red = halves(health), yellow = halves(gold);
+    static int hud(GuiGraphicsExtractor g, int x, int y, float health, float lost, float max, float gold) {
+        int red = halves(health), before = halves(lost), yellow = halves(gold);
         int normal = Math.min(20, (halves(max) + 1) / 2), total = normal + Math.min(20, (yellow + 1) / 2);
         for (int i = 0; i < total; i++) {
             boolean golden = i >= normal;
@@ -73,8 +76,10 @@ public final class Hearts {
                 for (int col = 0; col < 7; col++) {
                     if (PIXELS[row].charAt(col) != '#') continue;
                     boolean lit = filled >= 2 || (filled == 1 && col <= 3);
+                    int left = golden ? 0 : before - i * 2;
+                    boolean ghost = left >= 2 || (left == 1 && col <= 3);
                     g.fill(hx + col, hy + row, hx + col + 1, hy + row + 1,
-                            lit ? golden ? GOLD : main(health, max) : 0xFF46202A);
+                            lit ? golden ? GOLD : main(health, max) : ghost ? 0xFFFFD8D8 : 0xFF46202A);
                 }
             }
         }

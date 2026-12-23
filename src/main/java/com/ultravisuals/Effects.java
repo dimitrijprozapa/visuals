@@ -139,13 +139,14 @@ public final class Effects {
         boolean crit = charged && player.fallDistance > 0
                 && !player.onGround() && !player.onClimbable() && !player.isInWater()
                 && !player.isPassenger() && !player.isSprinting();
+        // The mark at the crosshair does not depend on the 3D effects being on.
+        hitKind = !charged ? 0 : crit ? 2 : 1;
+        hitMarker = hitKind == 2 ? 12 : 9;
         Module style = crit && Modules.CRIT.enabled ? Modules.CRIT : Modules.HIT;
         if (!style.enabled) return;
-        hitKind = !charged ? 0 : crit ? 2 : 1;
-        hitMarker = hitKind == 2 ? 12 : 8;
         Vec3 c = target.position().add(0, target.getBbHeight() * 0.6, 0);
         if (!charged) { // weak hit: only a small grey wave, no sparks
-            Sparks.shockwave(c, 0xB0808890, 0.5f);
+            Sparks.shockwave(c, 0xE0B8C0CC, 0.7f);
             return;
         }
         ring(c, target.getBbWidth() + (style == Modules.CRIT ? 0.8f : 0.3f), style);

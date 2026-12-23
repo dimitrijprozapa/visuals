@@ -62,10 +62,6 @@ public final class Styles {
 
     /** Turns a function on or off; turning a style on turns the other styles off. */
     static void toggle(Module m) {
-        if (m.category.equals(Presets.CATEGORY)) { // a button, not a switch
-            Presets.apply(m);
-            return;
-        }
         m.enabled = !m.enabled;
         if (m.enabled && m.category.equals(CATEGORY)) {
             for (Module other : COLORS.keySet()) {

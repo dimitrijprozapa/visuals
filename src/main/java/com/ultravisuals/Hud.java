@@ -10,6 +10,29 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Hud {
+    private static LivingEntity healthOwner;
+    private static float shownHealth, lostHealth;
+    private static long healthTime, lostAt;
+
+    /** Moves the drawn health towards the real one, independently of the frame rate. */
+    private static void animateHealth(LivingEntity e, float health) {
+        long now = System.nanoTime();
+        float dt = Math.min(0.1f, (now - healthTime) / 1.0e9f);
+        boolean fresh = e != healthOwner || now - healthTime > 500_000_000L;
+        healthTime = now;
+        if (fresh) {
+            healthOwner = e;
+            shownHealth = lostHealth = health;
+            return;
+        }
+        if (health < shownHealth - 0.01f) lostAt = now;
+        shownHealth += (health - shownHealth) * (1 - (float) Math.exp(-14 * dt));
+        if (lostHealth < shownHealth) lostHealth = shownHealth;
+        else if (now - lostAt > 400_000_000L) {
+            lostHealth += (shownHealth - lostHealth) * (1 - (float) Math.exp(-5 * dt));
+        }
+    }
+
     static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
@@ -34,19 +57,7 @@ public final class Hud {
                 g.fill(w - i * 3 - 3, 0, w - i * 3, h, c);
             }
         }
-        if (Effects.hitMarker > 0) {
-            // Fixed colors, so the three kinds stay different in every style.
-            int kind = Effects.hitKind;
-            int cx = w / 2, cy = h / 2, end = kind == 2 ? 12 : kind == 1 ? 8 : 6, thick = kind == 2 ? 2 : 1;
-            int base = kind == 2 ? 0xFFFFB020 : kind == 1 ? 0xFFFFFFFF : 0xFF8A8F99;
-            int c = Module.alpha(base, Math.min(1f, Effects.hitMarker / 6f));
-            for (int i = 4; i < end; i++) {
-                g.fill(cx - i, cy - i, cx - i + thick, cy - i + thick, c);
-                g.fill(cx + i, cy - i, cx + i + thick, cy - i + thick, c);
-                g.fill(cx - i, cy + i, cx - i + thick, cy + i + thick, c);
-                g.fill(cx + i, cy + i, cx + i + thick, cy + i + thick, c);
-            }
-        }
+        if (Modules.MARKER.enabled && Effects.hitMarker > 0) marker(client, g, w / 2, h / 2);
         if (Modules.INFO.enabled) {
             String text = String.format("UltraVisuals  |  %d FPS  |  %d %d %d", client.getFps(),
                     client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ()) + NewHud.info(client);
@@ -88,13 +99,45 @@ public final class Hud {
             HudEdit.begin(g, Modules.HEALTH, x, y, 130, 22 + rows + (number ? 11 : 0));
             panel(g, x, y, 130, 22 + rows + (number ? 11 : 0), accent);
             g.text(client.font, client.font.plainSubstrByWidth(e.getName().getString(), 118), x + 6, y + 6, 0xFFFFFFFF);
-            if (style == 0) Hearts.hud(g, x + 6, y + 18, health, max, gold);
-            else if (style < 3) Hearts.hudBar(g, x + 6, y + 18, health, max, gold, style == 2);
+            animateHealth(e, health);
+            if (style == 0) Hearts.hud(g, x + 6, y + 18, health, lostHealth, max, gold);
+            else if (style < 3) Hearts.hudBar(g, x + 6, y + 18, shownHealth, lostHealth, max, gold, style == 2);
             if (number) {
                 String hp = String.format("%.1f", health) + (gold > 0 ? String.format(" +%.1f", gold) : "");
                 g.text(client.font, hp + " HP", x + 6, y + 19 + rows, gold > 0 ? 0xFFFFD040 : 0xFFFFFFFF);
             }
             HudEdit.end(g);
+        }
+    }
+
+    /** Four strokes around the crosshair: grey for a weak hit, white for a normal one, gold for a critical. */
+    private static void marker(Minecraft client, GuiGraphicsExtractor g, int cx, int cy) {
+        // Fixed colors, so the three kinds stay different in every style.
+        int kind = Effects.hitKind, life = kind == 2 ? 12 : 9;
+        int base = kind == 2 ? 0xFFFFB020 : kind == 1 ? 0xFFFFFFFF : 0xFFAAB2C0;
+        float fade = Math.min(1f, Effects.hitMarker / 5f);
+        // The strokes jump outwards at the moment of the hit.
+        int push = Math.max(0, Effects.hitMarker - (life - 3));
+        float size = Modules.MARKER.get("size");
+        int from = Math.round(4 * size) + push;
+        int to = from + Math.round((kind == 2 ? 8 : kind == 1 ? 6 : 4) * size);
+        int thick = kind == 0 ? 1 : 2;
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sy = -1; sy <= 1; sy += 2) {
+                // Dark shadow first, so the mark is visible on snow and sky too.
+                for (int i = from; i < to; i++) {
+                    int x = cx + sx * i, y = cy + sy * i;
+                    g.fill(x, y, x + thick + 1, y + thick + 1, Module.alpha(0xB0000000, fade));
+                }
+                for (int i = from; i < to; i++) {
+                    int x = cx + sx * i, y = cy + sy * i;
+                    g.fill(x, y, x + thick, y + thick, Module.alpha(base, fade));
+                }
+            }
+        }
+        if (Modules.MARKER.on("text")) {
+            String text = kind == 2 ? "КРИТ!" : kind == 1 ? "Удар" : "Слабкий";
+            g.centeredText(client.font, text, cx, cy + to + 4, Module.alpha(base, fade));
         }
     }
 
@@ -142,8 +185,10 @@ public final class Hud {
     }
 
     static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int accent) {
-        g.fill(x, y, x + w, y + h, 0xC8101018);
-        g.fill(x, y, x + 2, y + h, accent);
+        round(g, x + 1, y + 2, w, h, 0x38000000); // drop shadow
+        round(g, x, y, w, h, 0xD0101018);
+        g.fill(x, y + 3, x + 2, y + h - 3, accent);
+        g.fill(x + 3, y, x + w - 3, y + 1, Module.alpha(accent, 0.35f));
     }
 
     private Hud() {

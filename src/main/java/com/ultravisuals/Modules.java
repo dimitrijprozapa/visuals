@@ -8,7 +8,7 @@ public final class Modules {
     public static final String PREMIUM = "Преміум";
     /** Set once the promo code has been entered; saved in the config. */
     public static boolean premiumUnlocked;
-    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Пресети", "Преміум"};
+    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум"};
 
     public static final Module BLOCK = add(new Module("block", "Підсвітка блока", "Світ", true)
             .color(90, 200, 255).slider("width", "Товщина", 1, 8, 2.5f).slider("fill", "Заливка", 0, 120, 35).fx(0, 190, 90, 255));
@@ -166,6 +166,8 @@ public final class Modules {
             .flag("sparks", "Іскри з фізикою", true).flag("smoke", "Дим і пил", true)
             .flag("flashes", "Спалахи світла", true).flag("vanilla", "Дим як у Minecraft", true).slider("amount", "Кількість частинок", 0.2f, 2.5f, 1));
 
+    public static final Module MARKER = add(new Module("marker", "Мітка удару", "HUD", true)
+            .slider("size", "Розмір", 0.6f, 2, 1).flag("text", "Напис під прицілом", false));
     public static final Module POTIONS = add(new Module("potions", "Зілля та ефекти", "HUD", true));
     public static final Module WARN = add(new Module("warn", "Попередження", "HUD", true)
             .slider("health", "HP для тривоги", 2, 12, 6).slider("durability", "Міцність, %", 3, 30, 10)
@@ -204,17 +206,7 @@ public final class Modules {
     public static final Module AUTO_FPS = add(new Module("auto_fps", "Авто-якість (FPS)", "Графіка", true)
             .slider("fps", "Бажаний FPS", 30, 144, 50));
 
-    public static final Module PRESET_PVP = add(new Module("preset_pvp", "Застосувати: PvP", "Пресети", false));
-    public static final Module PRESET_BEAUTY = add(new Module("preset_beauty", "Застосувати: Красивий", "Пресети", false));
-    public static final Module PRESET_WEAK = add(new Module("preset_weak", "Застосувати: Слабкий ПК", "Пресети", false));
-
     static {
-        add(new Module("cfg_save1", "Зберегти конфіг 1", "Пресети", false));
-        add(new Module("cfg_load1", "Завантажити конфіг 1", "Пресети", false));
-        add(new Module("cfg_save2", "Зберегти конфіг 2", "Пресети", false));
-        add(new Module("cfg_load2", "Завантажити конфіг 2", "Пресети", false));
-        add(new Module("cfg_save3", "Зберегти конфіг 3", "Пресети", false));
-        add(new Module("cfg_load3", "Завантажити конфіг 3", "Пресети", false));
         Styles.register();
     }
 

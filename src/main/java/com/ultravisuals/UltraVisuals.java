@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -48,6 +49,8 @@ public final class UltraVisuals implements ClientModInitializer {
                 new KeyMapping("key.ultravisuals.zoom", InputConstants.KEY_Z, category));
         KeyMapping freelook = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.ultravisuals.freelook", InputConstants.KEY_V, category));
+        // ".cfg save name" and the like are handled here and never reach the server.
+        ClientSendMessageEvents.ALLOW_CHAT.register(message -> !Profiles.chat(message));
         ClientLifecycleEvents.CLIENT_STOPPING.register(Extras::restoreFov);
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, delta) -> {
             if (Modules.CROSSHAIR.enabled) Extras.crosshair(g);

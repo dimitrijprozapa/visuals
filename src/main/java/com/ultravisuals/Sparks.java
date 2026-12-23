@@ -214,6 +214,7 @@ public final class Sparks {
         for (Bit b : BITS) {
             float t = Math.min(1f, (b.age + partial) / b.life), left = 1 - t;
             Vec3 at = b.old.add(b.pos.subtract(b.old).scale(partial));
+            if (at.distanceToSqr(Art.camera) > 96 * 96) continue; // too far to be seen
             switch (b.kind) {
                 case SPARK -> {
                     // White hot at birth, then the module colour, then fading out.
@@ -227,11 +228,11 @@ public final class Sparks {
                 case STAR -> star(b, at, t, left);
                 case SMOKE -> Art.glow(at, b.size * (0.6f + t * 1.6f), Module.alpha(b.color, left * 0.4f));
                 case FLASH -> {
-                    Art.glow(at, b.size * (0.5f + t), Module.alpha(b.color, left));
-                    Art.glow(at, b.size * 0.35f, Module.alpha(0xFFFFFFFF, left));
+                    Art.glow(at, b.size * (0.5f + t), Module.alpha(b.color, left * left));
+                    Art.glow(at, b.size * 0.35f, Module.alpha(0xFFFFFFFF, left * left * left));
                 }
                 case WAVE -> {
-                    float r = b.size * (1 - left * left * left);
+                    float r = b.size * (1 - left * left * left * left);
                     List<Vec3> outer = Art.circlePoints(at, r), inner = Art.circlePoints(at, r * 0.7);
                     List<Vec3> middle = Art.circlePoints(at, r * 0.87);
                     for (int i = 1; i < outer.size(); i++) {
