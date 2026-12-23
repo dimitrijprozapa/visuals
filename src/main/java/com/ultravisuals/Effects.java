@@ -68,9 +68,29 @@ public final class Effects {
         }
         while (TRAIL.size() > (int) Modules.TRAIL.get("length")) TRAIL.pollFirst();
 
+        int trailStyle = Modules.TRAIL.pick("style");
+        if (Modules.TRAIL.enabled && trailStyle >= 2 && !TRAIL.isEmpty()
+                && player.position().distanceToSqr(player.xo, player.yo, player.zo) > 0.002) {
+            var particle = trailStyle == 2
+                    ? new DustParticleOptions(Modules.TRAIL.argb(0) & 0xFFFFFF, 1.2f)
+                    : trailStyle == 3 ? ParticleTypes.FLAME : ParticleTypes.NOTE;
+            level.addParticle(particle, player.getX(), player.getY() + 0.15, player.getZ(), 0, 0.01, 0);
+        }
         boolean onGround = player.onGround();
         if (Modules.JUMP.enabled && wasOnGround && !onGround && player.getDeltaMovement().y > 0) {
-            ring(player.position().add(0, 0.05, 0), Modules.JUMP.get("size"), Modules.JUMP);
+            Vec3 at = player.position().add(0, 0.05, 0);
+            float size = Modules.JUMP.get("size");
+            int style = Modules.JUMP.pick("style");
+            if (style == 2) {
+                DustParticleOptions dust = new DustParticleOptions(Modules.JUMP.argb(0) & 0xFFFFFF, 1.2f);
+                for (int i = 0; i < 24; i++) {
+                    double a = Math.PI * 2 * i / 24;
+                    level.addParticle(dust, at.x + Math.cos(a) * size, at.y, at.z + Math.sin(a) * size, 0, 0, 0);
+                }
+            } else {
+                ring(at, size, Modules.JUMP);
+                if (style == 1) ring(at, size * 0.55f, Modules.JUMP);
+            }
         }
         wasOnGround = onGround;
 

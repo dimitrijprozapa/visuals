@@ -9,6 +9,7 @@ public final class Module {
         public final float min, max;
         public final boolean toggle;
         public float value;
+        public String[] options; // non-null: a list of variants
 
         Setting(String label, float min, float max, float value, boolean toggle) {
             this.label = label;
@@ -43,6 +44,17 @@ public final class Module {
     Module flag(String k, String label, boolean def) {
         settings.put(k, new Setting(label, 0, 1, def ? 1 : 0, true));
         return this;
+    }
+
+    Module choice(String k, String label, String... options) {
+        Setting s = new Setting(label, 0, options.length - 1, 0, false);
+        s.options = options;
+        settings.put(k, s);
+        return this;
+    }
+
+    public int pick(String k) {
+        return Math.round(get(k));
     }
 
     Module color(int r, int g, int b) {

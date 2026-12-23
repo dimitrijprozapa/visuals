@@ -11,6 +11,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.world.entity.HumanoidArm;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,6 +44,25 @@ public final class UltraVisuals implements ClientModInitializer {
             else original.extractRenderState(g, delta);
         });
 
+        // Double click near a hand while the chat is open starts the hand editor.
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (!(screen instanceof ChatScreen)) return;
+            long[] last = {0};
+            ScreenMouseEvents.allowMouseClick(screen).register((current, event) -> {
+                boolean right = event.x() > current.width * 0.55;
+                boolean left = event.x() < current.width * 0.45;
+                if (event.button() != 0 || event.y() < current.height * 0.5
+                        || event.y() > current.height - 20 || !(right || left)) return true;
+                long now = System.currentTimeMillis();
+                boolean twice = now - last[0] < 350;
+                last[0] = now;
+                if (!twice || client.player == null) return true;
+                boolean mainIsRight = client.player.getMainArm() == HumanoidArm.RIGHT;
+                client.gui.setScreen(new HandScreen(right == mainIsRight ? Modules.HAND_R : Modules.HAND_L));
+                return false;
+            });
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menu.consumeClick()) {
                 if (client.gui.screen() == null) client.gui.setScreen(new MenuScreen());
@@ -48,6 +71,7 @@ public final class UltraVisuals implements ClientModInitializer {
             Effects.tick(client);
             Extras.tick(client);
             Combat.tick(client);
+            Finder.tick(client);
         });
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             Minecraft client = Minecraft.getInstance();

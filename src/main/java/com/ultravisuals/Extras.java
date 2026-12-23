@@ -40,11 +40,12 @@ public final class Extras {
         }
         if (Modules.AURA.enabled && !client.isPaused() && !client.options.getCameraType().isFirstPerson()
                 && !player.isInvisible()) {
-            angle += 0.35f;
+            angle += 0.35f * Modules.AURA.get("speed");
+            int count = (int) Modules.AURA.get("count");
             float radius = Modules.AURA.get("radius");
-            for (int i = 0; i < 3; i++) {
-                double a = angle + i * Math.PI * 2 / 3;
-                client.level.addParticle(new DustParticleOptions(Modules.AURA.argb(i / 3f) & 0xFFFFFF, 0.8f),
+            for (int i = 0; i < count; i++) {
+                double a = angle + i * Math.PI * 2 / count;
+                client.level.addParticle(new DustParticleOptions(Modules.AURA.argb(i / (float) count) & 0xFFFFFF, 0.8f),
                         player.getX() + Math.cos(a) * radius,
                         player.getY() + 0.9 + Math.sin(angle * 0.5 + i) * 0.7,
                         player.getZ() + Math.sin(a) * radius, 0, 0, 0);
@@ -91,10 +92,26 @@ public final class Extras {
         Module m = Modules.CROSSHAIR;
         int x = g.guiWidth() / 2, y = g.guiHeight() / 2, c = m.argb(0);
         int size = (int) m.get("size"), gap = (int) m.get("gap");
-        g.fill(x - gap - size, y, x - gap, y + 1, c);
-        g.fill(x + gap + 1, y, x + gap + 1 + size, y + 1, c);
-        g.fill(x, y - gap - size, x + 1, y - gap, c);
-        g.fill(x, y + gap + 1, x + 1, y + gap + 1 + size, c);
+        int style = m.pick("style"), r = gap + size;
+        if (style == 1) { // square
+            g.fill(x - r, y - r, x + r + 1, y - r + 1, c);
+            g.fill(x - r, y + r, x + r + 1, y + r + 1, c);
+            g.fill(x - r, y - r + 1, x - r + 1, y + r, c);
+            g.fill(x + r, y - r + 1, x + r + 1, y + r, c);
+        } else if (style == 2) { // corners
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sy = -1; sy <= 1; sy += 2) {
+                    int cx = x + sx * r, cy = y + sy * r, arm = Math.max(2, size / 2);
+                    g.fill(Math.min(cx, cx - sx * arm), cy, Math.max(cx, cx - sx * arm) + 1, cy + 1, c);
+                    g.fill(cx, Math.min(cy, cy - sy * arm), cx + 1, Math.max(cy, cy - sy * arm) + 1, c);
+                }
+            }
+        } else {
+            g.fill(x - r, y, x - gap, y + 1, c);
+            g.fill(x + gap + 1, y, x + r + 1, y + 1, c);
+            if (style == 0) g.fill(x, y - r, x + 1, y - gap, c);
+            g.fill(x, y + gap + 1, x + 1, y + r + 1, c);
+        }
         if (m.on("dot")) g.fill(x, y, x + 1, y + 1, c);
     }
 

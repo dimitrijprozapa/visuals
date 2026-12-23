@@ -85,7 +85,7 @@ public final class MenuScreen extends Screen {
             cy += ROW;
         }
 
-        g.enableScissor(left + 92, top + 30, left + 250, top + H - 6);
+        g.enableScissor(left + 92, top + 30, left + 250, top + H - 24);
         int y = top + 32 - listScroll;
         for (Module m : shown()) {
             Hud.round(g, left + 94, y, 154, ROW - 2, m == selected ? 0xFF2C2C48
@@ -101,6 +101,9 @@ public final class MenuScreen extends Screen {
         }
         g.disableScissor();
 
+        // Scroll buttons for mice without a working wheel.
+        arrows(g, mouseX, mouseY, left + 94, 154);
+        if (selected != null) arrows(g, mouseX, mouseY, left + 258, W - 266);
         if (selected != null) settings(g, accent);
         else g.text(font, "Оберіть функцію", left + 268, top + 36, 0xFF77778A);
         super.extractRenderState(g, mouseX, mouseY, delta);
@@ -116,10 +119,14 @@ public final class MenuScreen extends Screen {
         Hud.round(g, x + 137, top + 8, 17, 16, selected.key < 0 ? 0xFF25253A : 0xFFB0364A);
         g.centeredText(font, "X", x + 146, top + 12, 0xFFFFFFFF);
 
-        g.enableScissor(x, top + 30, left + W - 8, top + H - 6);
+        g.enableScissor(x, top + 30, left + W - 8, top + H - 24);
         int y = top + 32 - settingScroll;
         for (Module.Setting s : selected.settings.values()) {
-            if (s.toggle) {
+            if (s.options != null) {
+                Hud.round(g, x, y, W - 268, 16, 0xFF25253A);
+                g.text(font, font.plainSubstrByWidth(s.label + ": < " + s.options[Math.round(s.value)] + " >",
+                        W - 274), x + 4, y + 4, accent);
+            } else if (s.toggle) {
                 g.text(font, s.label, x, y + 4, 0xFFE8E8F0);
                 g.fill(left + W - 28, y + 3, left + W - 10, y + 13, s.value > 0.5f ? accent : 0xFF3A3A4A);
             } else {
@@ -135,6 +142,26 @@ public final class MenuScreen extends Screen {
         g.disableScissor();
     }
 
+    private void arrows(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int w) {
+        int y = top + H - 21, half = w / 2 - 2;
+        for (int i = 0; i < 2; i++) {
+            int bx = x + i * (half + 4);
+            Hud.round(g, bx, y, half, 16, in(mouseX, mouseY, bx, y, half, 16) ? 0xFF3A3A5A : 0xFF1C1C2C);
+            g.centeredText(font, i == 0 ? "▲ Вгору" : "▼ Вниз", bx + half / 2, y + 4, 0xFFFFFFFF);
+        }
+    }
+
+    private void scroll(boolean settingsColumn, int step) {
+        if (settingsColumn) {
+            if (selected == null) return;
+            int max = Math.max(0, selected.settings.size() * (ROW + 2) + 14 - (H - 56));
+            settingScroll = Math.max(0, Math.min(max, settingScroll + step));
+        } else {
+            int max = Math.max(0, shown().size() * ROW - (H - 56));
+            listScroll = Math.max(0, Math.min(max, listScroll + step));
+        }
+    }
+
     private static boolean in(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
@@ -143,6 +170,15 @@ public final class MenuScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
         double mx = event.x(), my = event.y();
+        if (my >= top + H - 21 && my < top + H - 5) {
+            boolean settingsColumn = mx >= left + 258 && mx < left + W - 8;
+            int x = settingsColumn ? left + 258 : left + 94;
+            int w = settingsColumn ? W - 266 : 154;
+            if (mx >= x && mx < x + w) {
+                scroll(settingsColumn, (mx < x + w / 2.0 ? -1 : 1) * ROW * 3);
+                return true;
+            }
+        }
         int cy = top + 32;
         for (String c : Modules.CATEGORIES) {
             if (in(mx, my, left + 6, cy, 80, ROW)) {
@@ -153,7 +189,7 @@ public final class MenuScreen extends Screen {
             }
             cy += ROW;
         }
-        if (in(mx, my, left + 94, top + 30, 154, H - 36)) {
+        if (in(mx, my, left + 94, top + 30, 154, H - 54)) {
             int y = top + 32 - listScroll;
             for (Module m : shown()) {
                 if (in(mx, my, left + 94, y, 154, ROW)) {
@@ -181,11 +217,16 @@ public final class MenuScreen extends Screen {
             binding = selected;
             return true;
         }
-        if (!in(mx, my, left + 258, top + 30, W - 266, H - 36)) return false;
+        if (!in(mx, my, left + 258, top + 30, W - 266, H - 54)) return false;
         int y = top + 32 - settingScroll;
         for (Module.Setting s : selected.settings.values()) {
             if (in(mx, my, left + 258, y, W - 266, ROW)) {
-                if (s.toggle) {
+                if (s.options != null) {
+                    // Left click: next variant, right click: previous.
+                    int step = event.button() == 1 ? s.options.length - 1 : 1;
+                    s.value = (Math.round(s.value) + step) % s.options.length;
+                    Config.save();
+                } else if (s.toggle) {
                     s.value = s.value > 0.5f ? 0 : 1;
                     Config.save();
                 } else {
@@ -219,14 +260,7 @@ public final class MenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
-        int step = (int) (vertical * ROW);
-        if (mx >= left + 252 && selected != null) {
-            int max = Math.max(0, selected.settings.size() * (ROW + 2) + 14 - (H - 38));
-            settingScroll = Math.max(0, Math.min(max, settingScroll - step));
-        } else {
-            int max = Math.max(0, shown().size() * ROW - (H - 38));
-            listScroll = Math.max(0, Math.min(max, listScroll - step));
-        }
+        scroll(mx >= left + 252, (int) (-vertical * ROW));
         return true;
     }
 
@@ -238,6 +272,15 @@ public final class MenuScreen extends Screen {
                     || event.key() == InputConstants.KEY_BACKSPACE ? -1 : event.key();
             binding = null;
             Config.save();
+            return true;
+        }
+        // Arrow keys scroll the module list, PageUp/PageDown scroll the settings.
+        if (event.key() == InputConstants.KEY_UP || event.key() == InputConstants.KEY_DOWN) {
+            scroll(false, event.key() == InputConstants.KEY_UP ? -ROW : ROW);
+            return true;
+        }
+        if (event.key() == InputConstants.KEY_PAGEUP || event.key() == InputConstants.KEY_PAGEDOWN) {
+            scroll(true, (event.key() == InputConstants.KEY_PAGEUP ? -3 : 3) * ROW);
             return true;
         }
         return super.keyPressed(event);

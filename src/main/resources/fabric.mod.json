@@ -5,6 +5,7 @@
   "name": "UltraVisuals",
   "description": "Client-side visual effects, overlays and HUD.",
   "environment": "client",
+  "mixins": ["ultravisuals.mixins.json"],
   "entrypoints": { "client": ["com.ultravisuals.UltraVisuals"] },
   "depends": { "fabricloader": ">=0.19.0", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
 }

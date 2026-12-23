@@ -24,6 +24,7 @@ public final class WorldVisuals {
         trail();
         rings(partial);
         Combat.world(client, partial);
+        Finder.world(client, partial);
     }
 
     private static void blockOutline(Minecraft client) {
@@ -54,7 +55,9 @@ public final class WorldVisuals {
                 Module m = Modules.BOX;
                 int c = m.argb(0);
                 int fill = ((int) m.get("fill") << 24) | (c & 0xFFFFFF);
-                top(Gizmos.cuboid(box, GizmoStyle.strokeAndFill(c, m.get("width"), fill)), xray);
+                AABB shown = m.on("pulse")
+                        ? box.inflate(0.05 + 0.05 * Math.sin(System.nanoTime() / 1.5e8)) : box;
+                top(Gizmos.cuboid(shown, GizmoStyle.strokeAndFill(c, m.get("width"), fill)), xray);
             }
             if (Modules.OUTLINE.enabled) {
                 Module m = Modules.OUTLINE;
@@ -85,7 +88,8 @@ public final class WorldVisuals {
                                 .withScale(Modules.NAMES.get("scale") * factor)), xray);
             }
             if (Modules.TRACERS.enabled) {
-                top(Gizmos.line(tracerStart, box.getCenter(), Modules.TRACERS.argb(0),
+                top(Gizmos.line(Modules.TRACERS.pick("from") == 1
+                                ? client.player.getPosition(partial) : tracerStart, box.getCenter(), Modules.TRACERS.argb(0),
                         Modules.TRACERS.get("width")), xray);
             }
         }
@@ -111,7 +115,8 @@ public final class WorldVisuals {
     }
 
     private static void trail() {
-        if (!Modules.TRAIL.enabled) return;
+        int style = Modules.TRAIL.pick("style");
+        if (!Modules.TRAIL.enabled || style >= 2) return;
         Vec3 previous = null;
         int i = 0, size = Effects.TRAIL.size();
         for (Vec3 p : Effects.TRAIL) {
@@ -119,6 +124,11 @@ public final class WorldVisuals {
                 float f = (float) i / size;
                 Gizmos.line(previous, p, Module.alpha(Modules.TRAIL.argb(f * 0.4f), f),
                         Math.max(1f, Modules.TRAIL.get("width") * f));
+                if (style == 1) {
+                    Gizmos.line(previous.add(0, 1.2, 0), p.add(0, 1.2, 0),
+                            Module.alpha(Modules.TRAIL.argb(f * 0.4f + 0.5f), f),
+                            Math.max(1f, Modules.TRAIL.get("width") * f));
+                }
             }
             previous = p;
             i++;

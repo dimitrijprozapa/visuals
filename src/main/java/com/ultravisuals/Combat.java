@@ -31,6 +31,10 @@ public final class Combat {
     private record Note(String text, int color, int born) {
     }
 
+    private record Burst(Vec3 pos, int style, int born) {
+    }
+
+    private static final ArrayDeque<Burst> BURSTS = new ArrayDeque<>();
     private static final Map<LivingEntity, Tracked> ATTACKED = new HashMap<>();
     private static final ArrayDeque<Number> NUMBERS = new ArrayDeque<>();
     private static final ArrayDeque<Note> NOTES = new ArrayDeque<>();
@@ -54,6 +58,7 @@ public final class Combat {
         if (client.level != lastLevel) {
             ATTACKED.clear();
             NUMBERS.clear();
+            BURSTS.clear();
             target = null;
             kills = 0;
             lastLevel = client.level;
@@ -64,6 +69,7 @@ public final class Combat {
                 note(m.name + (m.enabled ? ": увімкнено" : ": вимкнено"), m.enabled ? 0xFF6CFF9A : 0xFFFF6C7A);
             }
         }
+        BURSTS.removeIf(b -> time - b.born() > Modules.KILL.get("time"));
         NOTES.removeIf(n -> time - n.born() > 50);
         NUMBERS.removeIf(n -> time - n.born() > 20);
         LocalPlayer player = client.player;
@@ -97,17 +103,82 @@ public final class Combat {
         if (!m.enabled) return;
         ThreadLocalRandom r = ThreadLocalRandom.current();
         Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
+        int style = m.pick("style");
+        if (style == 7) style = r.nextInt(7);
+        float size = m.get("size");
+        if (BURSTS.size() >= 8) BURSTS.pollFirst();
+        BURSTS.addLast(new Burst(e.position(), style, time));
         int count = (int) m.get("count");
         for (int i = 0; i < count; i++) {
             DustParticleOptions dust = new DustParticleOptions(m.argb(i / (float) count) & 0xFFFFFF, 1.4f);
-            client.level.addParticle(dust, c.x + r.nextGaussian() * 0.5, c.y + r.nextGaussian() * 0.6,
-                    c.z + r.nextGaussian() * 0.5, 0, 0, 0);
-            // A pillar of light rising from the target.
-            client.level.addParticle(ParticleTypes.END_ROD, c.x, c.y + i * 0.08, c.z,
-                    r.nextGaussian() * 0.02, 0.08, r.nextGaussian() * 0.02);
+            client.level.addParticle(dust, c.x + r.nextGaussian() * 0.4 * size,
+                    c.y + r.nextGaussian() * 0.5 * size, c.z + r.nextGaussian() * 0.4 * size, 0, 0, 0);
+            double vx = r.nextGaussian() * 0.08 * size, vz = r.nextGaussian() * 0.08 * size;
+            if (style == 3) client.level.addParticle(ParticleTypes.SOUL, c.x, c.y, c.z, vx / 3, 0.07, vz / 3);
+            else if (style == 4 && i % 3 == 0) client.level.addParticle(ParticleTypes.HEART,
+                    c.x + vx * 8, c.y + r.nextDouble(), c.z + vz * 8, 0, 0.1, 0);
+            else if (style == 5) client.level.addParticle(ParticleTypes.FIREWORK, c.x, c.y + 1.5 * size, c.z,
+                    vx * 2, r.nextGaussian() * 0.16 * size, vz * 2);
+            else if (style == 0) client.level.addParticle(ParticleTypes.END_ROD, c.x, c.y, c.z,
+                    vx, r.nextGaussian() * 0.08, vz);
         }
-        if (m.on("sound")) client.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8f, 0.7f);
+        var sound = switch (m.pick("sound")) {
+            case 1 -> SoundEvents.EXPERIENCE_ORB_PICKUP;
+            case 2 -> SoundEvents.PLAYER_LEVELUP;
+            case 3 -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case 4 -> SoundEvents.LIGHTNING_BOLT_THUNDER;
+            case 5 -> SoundEvents.ANVIL_LAND;
+            default -> null;
+        };
+        if (sound != null) client.player.playSound(sound, 0.7f, 1f);
         if (m.on("flash")) flash = 1f;
+    }
+
+    private static void bursts(float partial) {
+        Module m = Modules.KILL;
+        float size = m.get("size");
+        for (Burst b : BURSTS) {
+            float t = Math.min(1f, (time - b.born() + partial) / m.get("time"));
+            int color = Module.alpha(m.argb(0), 1 - t);
+            if (b.style() == 1) { // lightning: a jagged bolt that changes every few ticks
+                java.util.Random r = new java.util.Random(b.born() * 31L + time / 3);
+                Vec3 from = b.pos();
+                for (int i = 1; i <= 12; i++) {
+                    Vec3 to = b.pos().add(r.nextGaussian() * 0.25 * size, i * 0.6 * size,
+                            r.nextGaussian() * 0.25 * size);
+                    Gizmos.line(from, to, color, 6);
+                    Gizmos.line(from, to, Module.alpha(0xFFFFFFFF, 1 - t), 2);
+                    from = to;
+                }
+            } else if (b.style() == 2) { // double spiral
+                for (int arm = 0; arm < 2; arm++) {
+                    Vec3 from = null;
+                    for (int i = 0; i <= 40 * t + 8; i++) {
+                        double a = i * 0.45 + arm * Math.PI + t * 6;
+                        Vec3 to = b.pos().add(Math.cos(a) * size * 0.8, i * 0.07 * size, Math.sin(a) * size * 0.8);
+                        if (from != null) Gizmos.line(from, to, color, 4);
+                        from = to;
+                    }
+                }
+            } else if (b.style() == 6) { // shockwave
+                for (int k = 0; k < 3; k++) {
+                    float u = t * 1.6f - k * 0.25f;
+                    if (u > 0 && u < 1) circle(b.pos().add(0, 0.1 + k * 0.05, 0), u * 4 * size, m, 1 - u);
+                }
+            } else {
+                circle(b.pos().add(0, t * 2 * size, 0), (0.3f + t) * size, m, 1 - t);
+            }
+        }
+    }
+
+    private static void circle(Vec3 center, float radius, Module style, float alpha) {
+        Vec3 previous = center.add(radius, 0, 0);
+        for (int i = 1; i <= 32; i++) {
+            double a = Math.PI * 2 * i / 32;
+            Vec3 next = center.add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+            Gizmos.line(previous, next, Module.alpha(style.argb(i / 32f), alpha), 3);
+            previous = next;
+        }
     }
 
     private static void note(String text, int color) {
@@ -125,13 +196,27 @@ public final class Combat {
         LocalPlayer player = client.player;
         if (Modules.CIRCLE.enabled && target != null && target.isAlive() && !target.isRemoved()
                 && !target.isInvisible() && time - targetTime < 100 && player.hasLineOfSight(target)) {
-            double wave = (Math.sin((time + partial) * 0.2) + 1) / 2;
-            circle(target.getPosition(partial).add(0, wave * target.getBbHeight(), 0),
-                    target.getBbWidth() * 0.9f, Modules.CIRCLE);
+            Module c = Modules.CIRCLE;
+            float phase = (time + partial) * 0.2f * c.get("speed");
+            double wave = (Math.sin(phase) + 1) / 2;
+            Vec3 feet = target.getPosition(partial);
+            float radius = target.getBbWidth() * 0.9f;
+            double height = target.getBbHeight();
+            if (c.pick("style") == 2) {
+                for (int i = 0; i < 4; i++) {
+                    double a = phase + i * Math.PI / 2;
+                    Vec3 p = feet.add(Math.cos(a) * radius, height / 2, Math.sin(a) * radius);
+                    Gizmos.line(p.add(0, -0.15, 0), p.add(0, 0.15, 0), c.argb(i / 4f), 8);
+                }
+            } else {
+                circle(feet.add(0, wave * height, 0), radius, c);
+                if (c.pick("style") == 1) circle(feet.add(0, (1 - wave) * height, 0), radius, c);
+            }
         }
+        bursts(partial);
         if (Modules.HAT.enabled && !client.options.getCameraType().isFirstPerson() && !player.isInvisible()) {
             Vec3 base = player.getPosition(partial).add(0, player.getBbHeight() + 0.05, 0);
-            Vec3 tip = base.add(0, 0.35, 0);
+            Vec3 tip = base.add(0, Modules.HAT.get("height"), 0);
             float radius = Modules.HAT.get("size");
             circle(base, radius, Modules.HAT);
             for (int i = 0; i < 24; i++) {
