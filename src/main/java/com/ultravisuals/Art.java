@@ -12,6 +12,14 @@ import java.util.List;
 public final class Art {
     public static final String[] LOOKS = {"3D трубка", "Неон", "Стіна світла", "Спіраль", "Кристали", "Проста лінія"};
 
+    /** Names for the "palette" setting; the last one means the module's own two colours. */
+    static final String[] PALETTE_NAMES = {"Неонова", "Вогняна", "Крижана", "Веселка", "Мої кольори"};
+    private static final int[][] PALETTES = {
+            {0xFF3CF0, 0x7A5CFF, 0x30E0FF},
+            {0xFFF070, 0xFF9A20, 0xFF2E50},
+            {0xFFFFFF, 0x7FE0FF, 0x3A70FF},
+            {0xFF4040, 0xFFD030, 0x40F060, 0x30C0FF, 0xB050FF}};
+
     /** Approximate camera position, updated every frame. */
     static Vec3 camera = new Vec3(0, 0, 0);
 
@@ -44,6 +52,16 @@ public final class Art {
     /** Colour at position t (0..1) of a shape: module colour, flowing into the second colour. */
     static int color(Module m, float t) {
         int a = m.argb(t * 0.35f);
+        // A ready palette of several colours, unless RGB or a whole visual style is chosen.
+        if (m.settings.containsKey("palette") && !m.on("rgb") && Styles.colors() == null) {
+            int pick = m.pick("palette");
+            if (pick < PALETTES.length) {
+                float at = (t + time() * 0.15f) % 1f * PALETTES[pick].length;
+                int i = (int) at % PALETTES[pick].length;
+                int rgb = mix(PALETTES[pick][i], PALETTES[pick][(i + 1) % PALETTES[pick].length], at - (int) at);
+                return (a & 0xFF000000) | (rgb & 0xFFFFFF);
+            }
+        }
         if (!m.settings.containsKey("grad") || !m.on("grad") || m.on("rgb")) return a;
         int[] style = Styles.colors();
         int b = (a & 0xFF000000) | (style != null ? style[1]

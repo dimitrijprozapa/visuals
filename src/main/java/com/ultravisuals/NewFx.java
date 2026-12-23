@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,7 +62,7 @@ public final class NewFx {
                 f.seen = true;
                 if (e.position().distanceToSqr(e.xo, e.yo, e.zo) > 0.01) {
                     f.points.addLast(e.position());
-                    Sparks.ember(e.position(), Art.color(Modules.PROJECTILES, 0.5f));
+                    Sparks.ember(new Vec3(e.xo, e.yo, e.zo), Art.color(Modules.PROJECTILES, 0.5f));
                 } else {
                     f.points.pollFirst(); // stuck in a block: the trail fades away
                 }
@@ -86,13 +88,12 @@ public final class NewFx {
                 Vec3 at = p.position().add(0, 0.05, 0);
                 Sparks.dust(at, size);
                 Sparks.shockwave(at, Art.color(m, 0), size);
-                if (drop > 4) {
-                    Sparks.dust(at.add(0, 0.1, 0), size * 1.6f);
-                    for (int i = 0; i < 18 * Perf.scale; i++) {
-                        double a = RANDOM.nextDouble() * Math.PI * 2;
-                        Sparks.chip(at, new Vec3(Math.cos(a) * 0.16, 0.12 + RANDOM.nextDouble() * 0.18,
-                                Math.sin(a) * 0.16), 0xFF8A7A66, 20, 0.04f);
-                    }
+                if (drop > 4) Sparks.dust(at.add(0, 0.1, 0), size * 1.6f);
+                BlockPos under = BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ());
+                BlockState ground = p.level().getBlockState(under);
+                if (!ground.isAir()) {
+                    ring((ClientLevel) p.level(), ground, at, size * 0.5,
+                            Math.round((float) Math.min(48, 8 + drop * 5) * Perf.scale));
                 }
             }
             airborne = false;
@@ -103,26 +104,33 @@ public final class NewFx {
         if (p.getAbilities().flying) airborne = false;
     }
 
-    /** Chips in the colour of the broken block. */
+    /** Real pieces of the block, with its own texture, flying apart. */
     static void broke(ClientLevel level, BlockPos pos, BlockState state) {
-        if (!Modules.BLOCKFX.enabled) return;
-        Module m = Modules.BLOCKFX;
-        int own = 0xFF000000 | state.getMapColor(level, pos).col;
-        Vec3 center = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-        int count = Math.round(m.get("count") * Perf.scale);
+        if (!Modules.BLOCKFX.enabled || state.isAir()) return;
+        BlockParticleOption piece = new BlockParticleOption(ParticleTypes.BLOCK, state);
+        int count = Math.round(Modules.BLOCKFX.get("count") * Perf.scale);
         for (int i = 0; i < count; i++) {
-            Vec3 out = new Vec3(RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5);
-            int color = Art.mix(own, i % 4 == 0 ? Art.color(m, RANDOM.nextFloat()) : 0xFFFFFFFF,
-                    i % 4 == 0 ? 1f : RANDOM.nextFloat() * 0.25f);
-            Sparks.chip(center.add(out.scale(0.6)), out.scale(0.25).add(0, 0.1, 0), color,
-                    16 + RANDOM.nextInt(14), 0.025f + RANDOM.nextFloat() * 0.035f);
+            double dx = RANDOM.nextDouble() - 0.5, dy = RANDOM.nextDouble() - 0.5, dz = RANDOM.nextDouble() - 0.5;
+            level.addParticle(piece, pos.getX() + 0.5 + dx * 0.8, pos.getY() + 0.5 + dy * 0.8,
+                    pos.getZ() + 0.5 + dz * 0.8, dx * 0.4, 0.15 + dy * 0.3, dz * 0.4);
         }
     }
 
-    static void placed(BlockPos pos) {
-        if (!Modules.BLOCKFX.enabled) return;
-        Vec3 bottom = new Vec3(pos.getX() + 0.5, pos.getY() + 0.02, pos.getZ() + 0.5);
-        Sparks.shockwave(bottom, Art.color(Modules.BLOCKFX, 0), 0.9f);
+    /** A few pieces jump out around a block that was just placed. */
+    static void placed(ClientLevel level, BlockPos pos, BlockState state) {
+        if (!Modules.BLOCKFX.enabled || state.isAir()) return;
+        ring(level, state, new Vec3(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5), 0.6,
+                Math.round(Modules.BLOCKFX.get("count") * 0.6f * Perf.scale));
+    }
+
+    private static void ring(ClientLevel level, BlockState state, Vec3 center, double radius, int count) {
+        BlockParticleOption piece = new BlockParticleOption(ParticleTypes.BLOCK, state);
+        for (int i = 0; i < count; i++) {
+            double a = Math.PI * 2 * (i + RANDOM.nextDouble()) / count;
+            double x = Math.cos(a), z = Math.sin(a);
+            level.addParticle(piece, center.x + x * radius, center.y, center.z + z * radius,
+                    x * 0.15, 0.1 + RANDOM.nextDouble() * 0.15, z * 0.15);
+        }
     }
 
     static void world(Minecraft client, float partial) {

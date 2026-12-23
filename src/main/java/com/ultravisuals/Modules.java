@@ -36,9 +36,12 @@ public final class Modules {
             .color(255, 210, 80).slider("width", "Товщина", 1, 6, 1.5f).choice("from", "Початок", "Від прицілу", "Від ніг").fx(1, 255, 60, 140));
 
     public static final Module HIT = add(new Module("hit", "Ефект удару", "Ефекти", true)
-            .color(255, 255, 255).slider("count", "Частинки", 4, 40, 14).fx(1, 120, 180, 255));
+            .color(255, 255, 255).slider("count", "Частинки", 4, 40, 14).fx(1, 120, 180, 255)
+            .choice("palette", "Палітра", Art.PALETTE_NAMES).flag("slash", "Дуга розрізу", true).flag("stars", "Зірочки", true));
     public static final Module CRIT = add(new Module("crit", "Критичний удар", "Ефекти", true)
-            .color(255, 190, 40).slider("count", "Частинки", 8, 60, 28).fx(4, 255, 60, 40));
+            .color(255, 190, 40).slider("count", "Частинки", 8, 60, 28).fx(1, 255, 60, 40)
+            .choice("palette", "Палітра", Art.PALETTE_NAMES).flag("slash", "Дуга розрізу", true).flag("stars", "Зірочки", true)
+            .preset("palette", 1));
     public static final Module DAMAGE = add(new Module("damage", "Отримання шкоди", "Ефекти", true)
             .color(255, 30, 50));
     public static final Module TRAIL = add(new Module("trail", "Слід руху", "Ефекти", true)
@@ -161,7 +164,7 @@ public final class Modules {
             .slider("sides", "Граней у трубках", 3, 10, 8).slider("segments", "Гладкість кіл", 16, 72, 56)
             .slider("shade", "Сила затінення", 0, 1, 0.7f)
             .flag("sparks", "Іскри з фізикою", true).flag("smoke", "Дим і пил", true)
-            .flag("flashes", "Спалахи світла", true).slider("amount", "Кількість частинок", 0.2f, 2.5f, 1));
+            .flag("flashes", "Спалахи світла", true).flag("vanilla", "Дим як у Minecraft", true).slider("amount", "Кількість частинок", 0.2f, 2.5f, 1));
 
     public static final Module POTIONS = add(new Module("potions", "Зілля та ефекти", "HUD", true));
     public static final Module WARN = add(new Module("warn", "Попередження", "HUD", true)
@@ -177,7 +180,7 @@ public final class Modules {
     public static final Module LANDING = add(new Module("landing", "Пил при приземленні", "Ефекти", true)
             .color(235, 225, 205).slider("size", "Масштаб", 0.5f, 2, 1));
     public static final Module BLOCKFX = add(new Module("blockfx", "Ефекти блоків", "Ефекти", true)
-            .color(120, 220, 255).slider("count", "Уламки", 6, 40, 18));
+            .color(120, 220, 255).slider("count", "Уламки", 10, 80, 36));
     public static final Module CAPE = add(new Module("cape", "Плащ (вигляд 3-ї особи)", "Ефекти", false)
             .color(120, 30, 200).slider("length", "Довжина", 0.6f, 1.3f, 0.95f)
             .slider("speed", "Швидкість хвиль", 0.2f, 3, 1).flag("emblem", "Емблема", true)
@@ -206,6 +209,12 @@ public final class Modules {
     public static final Module PRESET_WEAK = add(new Module("preset_weak", "Застосувати: Слабкий ПК", "Пресети", false));
 
     static {
+        add(new Module("cfg_save1", "Зберегти конфіг 1", "Пресети", false));
+        add(new Module("cfg_load1", "Завантажити конфіг 1", "Пресети", false));
+        add(new Module("cfg_save2", "Зберегти конфіг 2", "Пресети", false));
+        add(new Module("cfg_load2", "Завантажити конфіг 2", "Пресети", false));
+        add(new Module("cfg_save3", "Зберегти конфіг 3", "Пресети", false));
+        add(new Module("cfg_load3", "Завантажити конфіг 3", "Пресети", false));
         Styles.register();
     }
 

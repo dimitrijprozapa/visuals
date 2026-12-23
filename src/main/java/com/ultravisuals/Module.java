@@ -70,6 +70,12 @@ public final class Module {
                 .slider("b2", "Колір 2: синій", 0, 255, b2);
     }
 
+    /** Changes the default of a setting that was already added. */
+    Module preset(String k, float value) {
+        settings.get(k).value = settings.get(k).def = value;
+        return this;
+    }
+
     public int pick(String k) {
         return Math.round(get(k));
     }

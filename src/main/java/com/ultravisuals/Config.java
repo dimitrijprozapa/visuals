@@ -29,13 +29,35 @@ public final class Config {
         return FabricLoader.getInstance().getConfigDir().resolve("ultravisuals.json");
     }
 
+    /** A config saved by the player himself, separate from the automatic one. */
+    private static Path slot(int number) {
+        return FabricLoader.getInstance().getConfigDir().resolve("ultravisuals-slot" + number + ".json");
+    }
+
     public static void load() {
+        read(file(), true);
+    }
+
+    static boolean loadSlot(int number) {
+        if (!read(slot(number), false)) return false;
+        save(); // the loaded settings become the current ones
+        return true;
+    }
+
+    static boolean saveSlot(int number) {
+        return write(slot(number));
+    }
+
+    private static boolean read(Path path, boolean startup) {
         try {
-            if (!Files.exists(file())) return;
-            Data data = GSON.fromJson(Files.readString(file()), Data.class);
-            if (data == null || data.modules == null) return;
-            Modules.premiumUnlocked = data.premium;
+            if (!Files.exists(path)) return false;
+            Data data = GSON.fromJson(Files.readString(path), Data.class);
+            if (data == null || data.modules == null) return false;
+            // Only the automatic config remembers whether premium was unlocked.
+            if (startup) Modules.premiumUnlocked = data.premium;
             for (Module m : Modules.ALL) {
+                // Loading a slot must not change the keys of the preset and config buttons.
+                if (!startup && m.category.equals(Presets.CATEGORY)) continue;
                 Entry e = data.modules.get(m.id);
                 if (e == null) continue;
                 m.enabled = e.enabled;
@@ -48,8 +70,10 @@ public final class Config {
                     if (s != null && v != null) s.set(v);
                 });
             }
+            return true;
         } catch (IOException | RuntimeException ex) {
-            UltraVisuals.LOG.warn("Cannot read config, using defaults", ex);
+            UltraVisuals.LOG.warn("Cannot read config " + path, ex);
+            return false;
         } finally {
             // Locked features never run, whatever the defaults or an old config say.
             for (Module m : Modules.ALL) {
@@ -59,6 +83,10 @@ public final class Config {
     }
 
     public static void save() {
+        write(file());
+    }
+
+    private static boolean write(Path path) {
         Data data = new Data();
         data.premium = Modules.premiumUnlocked;
         for (Module m : Modules.ALL) {
@@ -71,9 +99,11 @@ public final class Config {
             data.modules.put(m.id, e);
         }
         try {
-            Files.writeString(file(), GSON.toJson(data));
+            Files.writeString(path, GSON.toJson(data));
+            return true;
         } catch (IOException ex) {
-            UltraVisuals.LOG.warn("Cannot save config", ex);
+            UltraVisuals.LOG.warn("Cannot save config " + path, ex);
+            return false;
         }
     }
 }

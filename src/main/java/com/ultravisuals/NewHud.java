@@ -5,6 +5,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,6 +26,7 @@ public final class NewHud {
             EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
     private static final Item[] COUNTED = {Items.TOTEM_OF_UNDYING, Items.GOLDEN_APPLE,
             Items.ENCHANTED_GOLDEN_APPLE, Items.ARROW, Items.ENDER_PEARL};
+    private static final Identifier FRAME = Identifier.withDefaultNamespace("hud/effect_background");
     private static boolean warned;
     private static int lastHurt;
     private static Vec3 damageFrom;
@@ -93,30 +97,25 @@ public final class NewHud {
             int color = 0xFF000000 | effect.getColor();
             boolean ending = !e.isInfiniteDuration() && e.getDuration() < 200;
             boolean blink = ending && now / 250 % 2 == 0;
-            Hud.round(g, x, y, 122, 24, 0xC8101018);
-            gem(g, x + 12, y + 12, blink ? 0xFFFFFFFF : color);
+            Hud.round(g, x + 25, y, 97, 24, 0xC8101018);
+            // The same frame and picture the game itself uses; it blinks before running out.
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, FRAME, x, y, 24, 24);
+            if (!blink) {
+                Identifier icon = BuiltInRegistries.MOB_EFFECT.getKey(effect).withPrefix("mob_effect/");
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 3, y + 3, 18, 18);
+            }
             String name = effect.getDisplayName().getString();
             if (e.getAmplifier() > 0) name += " " + (e.getAmplifier() + 1);
-            g.text(client.font, client.font.plainSubstrByWidth(name, 94), x + 24, y + 4, 0xFFFFFFFF);
+            g.text(client.font, client.font.plainSubstrByWidth(name, 90), x + 29, y + 4, 0xFFFFFFFF);
             int seconds = e.getDuration() / 20;
             String time = e.isInfiniteDuration() ? "∞" : String.format("%d:%02d", seconds / 60, seconds % 60);
-            g.text(client.font, time, x + 24, y + 14, ending ? 0xFFFF6C7A : 0xFFB0B0C0);
+            g.text(client.font, time, x + 29, y + 14, ending ? 0xFFFF6C7A : 0xFFB0B0C0);
             // The thin bar empties during the last minute.
             float left = e.isInfiniteDuration() ? 1 : Math.min(1f, e.getDuration() / 1200f);
-            g.fill(x + 2, y + 23, x + 2 + (int) (118 * left), y + 24, color);
+            g.fill(x + 27, y + 23, x + 27 + (int) (93 * left), y + 24, color);
             y += 26;
         }
         HudEdit.end(g);
-    }
-
-    /** A small shaded diamond in the colour of the effect. */
-    private static void gem(GuiGraphicsExtractor g, int cx, int cy, int color) {
-        for (int i = -7; i <= 7; i++) {
-            int half = 7 - Math.abs(i);
-            g.fill(cx - half - 1, cy + i, cx + half + 1, cy + i + 1, Module.alpha(color, 0.25f));
-            g.fill(cx - half, cy + i, cx, cy + i + 1, Art.mix(color, 0xFFFFFFFF, i < 0 ? 0.45f : 0.1f));
-            g.fill(cx, cy + i, cx + half, cy + i + 1, Art.mix(color, 0xFF000000, i < 0 ? 0f : 0.4f));
-        }
     }
 
     private static void counters(Minecraft client, GuiGraphicsExtractor g, int accent, boolean editing) {

@@ -73,6 +73,10 @@ public final class Combat {
                 note(m.name + (m.enabled ? ": увімкнено" : ": вимкнено"), m.enabled ? 0xFF6CFF9A : 0xFFFF6C7A);
             }
         }
+        if (pending != null) {
+            note(pending.text(), pending.color());
+            pending = null;
+        }
         BURSTS.removeIf(b -> time - b.born() > Modules.KILL.get("time"));
         NOTES.removeIf(n -> time - n.born() > 50);
         NUMBERS.removeIf(n -> time - n.born() > 20);
@@ -174,7 +178,14 @@ public final class Combat {
         Art.ring(style, center, radius, false, alpha);
     }
 
-    static void note(String text, int color) {
+    private static Note pending;
+
+    /** Shown on the next tick, after the "on/off" notes, so they cannot push it out. */
+    static void announce(String text, int color) {
+        pending = new Note(text, color, 0);
+    }
+
+    private static void note(String text, int color) {
         if (NOTES.size() >= 5) NOTES.pollFirst();
         NOTES.addLast(new Note(text, color, time));
     }

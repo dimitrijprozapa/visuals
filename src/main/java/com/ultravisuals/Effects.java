@@ -73,14 +73,14 @@ public final class Effects {
         int trailStyle = Modules.TRAIL.pick("style");
         if (Modules.TRAIL.enabled && trailStyle < 2 && !TRAIL.isEmpty()
                 && player.position().distanceToSqr(player.xo, player.yo, player.zo) > 0.002) {
-            Sparks.ember(player.position().add(0, 0.15, 0), Art.color(Modules.TRAIL, 0.5f));
+            Sparks.ember(new Vec3(player.xo, player.yo + 0.15, player.zo), Art.color(Modules.TRAIL, 0.5f));
         }
         if (Modules.TRAIL.enabled && trailStyle >= 2 && !TRAIL.isEmpty()
                 && player.position().distanceToSqr(player.xo, player.yo, player.zo) > 0.002) {
             var particle = trailStyle == 2
                     ? new DustParticleOptions(Modules.TRAIL.argb(0) & 0xFFFFFF, 1.2f)
                     : trailStyle == 3 ? ParticleTypes.FLAME : ParticleTypes.NOTE;
-            level.addParticle(particle, player.getX(), player.getY() + 0.15, player.getZ(), 0, 0.01, 0);
+            level.addParticle(particle, player.xo, player.yo + 0.15, player.zo, 0, 0.01, 0);
         }
         boolean onGround = player.onGround();
         if (Modules.JUMP.enabled && wasOnGround && !onGround && player.getDeltaMovement().y > 0) {
@@ -150,7 +150,7 @@ public final class Effects {
         }
         ring(c, target.getBbWidth() + (style == Modules.CRIT ? 0.8f : 0.3f), style);
         boolean critical = style == Modules.CRIT;
-        Sparks.burst(c, style, (int) style.get("count"), critical ? 1.3f : 0.8f);
+        Sparks.impact(c, style, (int) style.get("count"), critical ? 1.3f : 0.8f, critical);
         if (critical) {
             Sparks.shockwave(target.position().add(0, 0.05, 0), Art.color(style, 0), 2);
         }

@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.components.Button;
@@ -117,7 +118,10 @@ public final class UltraVisuals implements ClientModInitializer {
             if (level.isClientSide() && player == Minecraft.getInstance().player && !player.isSpectator()
                     && player.getItemInHand(hand).getItem() instanceof BlockItem) {
                 var pos = hit.getBlockPos().relative(hit.getDirection());
-                if (level.getBlockState(pos).isAir()) NewFx.placed(pos);
+                if (level.getBlockState(pos).isAir()) {
+                    var block = ((BlockItem) player.getItemInHand(hand).getItem()).getBlock();
+                    NewFx.placed((ClientLevel) level, pos, block.defaultBlockState());
+                }
             }
             return InteractionResult.PASS; // never changes the click itself
         });

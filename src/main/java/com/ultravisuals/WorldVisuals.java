@@ -30,7 +30,7 @@ public final class WorldVisuals {
         }
         blockOutline(client);
         entities(client, partial);
-        trail();
+        trail(client, partial);
         rings(partial);
         Sparks.render(partial);
         Weather.render(partial);
@@ -106,7 +106,7 @@ public final class WorldVisuals {
         if (xray) gizmo.setAlwaysOnTop();
     }
 
-    private static void trail() {
+    private static void trail(Minecraft client, float partial) {
         Module m = Modules.TRAIL;
         int style = m.pick("style");
         if (!m.enabled || style >= 2) return;
@@ -120,6 +120,12 @@ public final class WorldVisuals {
             }
             run.add(p);
             previous = p;
+        }
+        // Points are saved once per tick, but the player is drawn between two ticks.
+        // Without this the newest point runs ahead and the line shows up in front.
+        Vec3 now = client.player.position().add(0, 0.1, 0);
+        if (!run.isEmpty() && run.get(run.size() - 1).distanceToSqr(now) < 1.0e-6) {
+            run.set(run.size() - 1, client.player.getPosition(partial).add(0, 0.1, 0));
         }
         if (run.size() < 2) return;
         float radius = 0.014f * m.get("width");

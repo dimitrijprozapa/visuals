@@ -5,6 +5,10 @@ public final class Presets {
     static final String CATEGORY = "Пресети";
 
     static void apply(Module preset) {
+        if (preset.id.startsWith("cfg_")) {
+            config(preset.id);
+            return;
+        }
         switch (preset.id) {
             case "preset_pvp" -> {
                 on(Modules.HIT, Modules.CRIT, Modules.HEALTH, Modules.NUMBERS, Modules.KEYS, Modules.ARMOR,
@@ -30,7 +34,16 @@ public final class Presets {
                 return;
             }
         }
-        Combat.note("Пресет: " + preset.name, 0xFF6CFF9A);
+        Combat.announce("Пресет: " + preset.name, 0xFF6CFF9A);
+    }
+
+    private static void config(String id) {
+        boolean save = id.startsWith("cfg_save");
+        int number = Integer.parseInt(id.substring(id.length() - 1));
+        boolean ok = save ? Config.saveSlot(number) : Config.loadSlot(number);
+        String text = ok ? (save ? "Конфіг " + number + " збережено" : "Конфіг " + number + " завантажено")
+                : save ? "Не вдалося зберегти" : "Слот " + number + " порожній або пошкоджений";
+        Combat.announce(text, ok ? 0xFF6CFF9A : 0xFFFF6C7A);
     }
 
     private static void on(Module... modules) {
