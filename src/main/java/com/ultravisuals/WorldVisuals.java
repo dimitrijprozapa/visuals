@@ -30,6 +30,7 @@ public final class WorldVisuals {
         trail();
         rings(partial);
         Sparks.render(partial);
+        Weather.render(partial);
         if (!client.options.getCameraType().isFirstPerson() && !client.player.isInvisible()) {
             if (Modules.AURA.enabled && Modules.AURA.pick("style") > 0) Cosmetics.aura(client.player, partial);
         }
@@ -77,12 +78,17 @@ public final class WorldVisuals {
                 Art.edges(m, outer, 0.01f * m.get("width"), xray, true);
             }
             if (Modules.HEALTH.enabled) {
-                float hp = Math.max(0, Math.min(1, e.getHealth() / e.getMaxHealth()));
-                Vec3 left = at.add(0, e.getBbHeight() + 0.2, 0).subtract(right.scale(0.45));
-                top(Gizmos.line(left, left.add(right.scale(0.9)), 0x90000000, 5), xray);
-                if (hp > 0) {
-                    int c = 0xFF000000 | java.awt.Color.HSBtoRGB(hp / 3f, 0.85f, 1f);
-                    top(Gizmos.line(left, left.add(right.scale(0.9 * hp)), c, 5), xray);
+                Module m = Modules.HEALTH;
+                float health = e.getHealth(), gold = e.getAbsorptionAmount();
+                float far = m.on("auto") ? Math.max(1, client.player.distanceTo(e) / 8) : 1;
+                float scale = m.get("size") * far;
+                Vec3 above = at.add(0, e.getBbHeight() + 0.22 + 0.04 * far, 0);
+                Hearts.world(above, health, e.getMaxHealth(), gold, scale, xray);
+                if (m.on("number")) {
+                    String hp = String.format("%.1f", health) + (gold > 0 ? String.format(" +%.1f", gold) : "");
+                    top(Gizmos.billboardText(hp, above.subtract(0, 0.13 * scale, 0),
+                            TextGizmo.Style.forColorAndCentered(gold > 0 ? 0xFFFFD040 : 0xFFFFFFFF)
+                                    .withScale(0.3f * scale)), xray);
                 }
             }
             if (Modules.NAMES.enabled) {
@@ -94,7 +100,8 @@ public final class WorldVisuals {
                 if (Modules.NAMES.on("auto") && distance > 6) {
                     factor = distance / 6 * (1 + Modules.NAMES.get("boost") * Math.min(1f, (distance - 6) / 40));
                 }
-                top(Gizmos.billboardText(text, at.add(0, e.getBbHeight() + 0.5 + (factor - 1) * 0.12, 0),
+                top(Gizmos.billboardText(text, at.add(0, e.getBbHeight() + 0.5 + (factor - 1) * 0.12
+                        + (Modules.HEALTH.enabled ? heartsLift(client, e) : 0), 0),
                         TextGizmo.Style.forColorAndCentered(0xFFFFFFFF)
                                 .withScale(Modules.NAMES.get("scale") * factor)), xray);
             }
@@ -103,6 +110,14 @@ public final class WorldVisuals {
                 Art.segment(Modules.TRACERS, from, box.getCenter(), 0.01f * Modules.TRACERS.get("width"), xray, 1);
             }
         }
+    }
+
+    /** Room taken by the heart rows, so that the name stays above them. */
+    private static double heartsLift(Minecraft client, LivingEntity e) {
+        Module m = Modules.HEALTH;
+        float scale = m.get("size") * (m.on("auto") ? Math.max(1, client.player.distanceTo(e) / 8) : 1);
+        int rows = Math.max(1, Hearts.hudHeight(e.getMaxHealth(), e.getAbsorptionAmount()) / 8);
+        return 0.116 * scale * rows;
     }
 
     private static void top(GizmoProperties gizmo, boolean xray) {

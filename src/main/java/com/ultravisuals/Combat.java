@@ -22,7 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Kill effects, damage numbers, target circle, hat and notifications. */
 public final class Combat {
     private static final class Tracked {
-        float health;
+        float health, gold;
         int ticks = 200;
     }
 
@@ -47,7 +47,10 @@ public final class Combat {
 
     static void track(LivingEntity e) {
         Tracked t = ATTACKED.computeIfAbsent(e, k -> new Tracked());
-        if (t.health <= 0) t.health = e.getHealth();
+        if (t.health <= 0) {
+            t.health = e.getHealth();
+            t.gold = e.getAbsorptionAmount();
+        }
         t.ticks = 200;
         target = e;
         targetTime = time;
@@ -80,14 +83,20 @@ public final class Combat {
             Map.Entry<LivingEntity, Tracked> entry = it.next();
             LivingEntity e = entry.getKey();
             Tracked t = entry.getValue();
-            float health = e.getHealth();
-            if (Modules.NUMBERS.enabled && t.health - health > 0.05f) {
+            float health = e.getHealth(), gold = e.getAbsorptionAmount();
+            // A totem leaves exactly 1 HP and grants gold hearts: that drop is not the damage of the hit.
+            boolean totem = health > 0 && health <= 1.01f && t.health > 1.5f && gold > t.gold;
+            float lost = Math.max(0, t.health - health) + Math.max(0, t.gold - gold);
+            if (Modules.NUMBERS.enabled && (totem || lost > 0.05f)) {
                 if (NUMBERS.size() >= 20) NUMBERS.pollFirst();
                 Vec3 pos = e.position().add(ThreadLocalRandom.current().nextDouble(-0.4, 0.4),
                         e.getBbHeight() * 0.8, ThreadLocalRandom.current().nextDouble(-0.4, 0.4));
-                NUMBERS.addLast(new Number(pos, String.format("-%.1f", t.health - health), time));
+                String text = totem ? "ТОТЕМ!" : Modules.NUMBERS.pick("unit") == 0
+                        ? String.format("-%.1f ❤", lost / 2) : String.format("-%.1f HP", lost);
+                NUMBERS.addLast(new Number(pos, text, time));
             }
             t.health = health;
+            t.gold = gold;
             if (e.isDeadOrDying()) {
                 killed(client, e);
                 it.remove();

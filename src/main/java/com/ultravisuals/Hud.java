@@ -7,8 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
 
 public final class Hud {
-    private static float healthAnim;
-
     static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
@@ -60,13 +58,11 @@ public final class Hud {
         }
         if (Modules.TARGET_HUD.enabled && client.hitResult instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity e && !e.isInvisible()) {
-            float hp = Math.max(0, Math.min(1, e.getHealth() / e.getMaxHealth()));
-            healthAnim += (hp - healthAnim) * Math.min(1f, delta.getGameTimeDeltaTicks() * 0.3f);
             int x = w / 2 + 16, y = h / 2 + 12;
-            panel(g, x, y, 130, 30, accent);
+            float gold = e.getAbsorptionAmount();
+            panel(g, x, y, 130, 22 + Hearts.hudHeight(e.getMaxHealth(), gold), accent);
             g.text(client.font, client.font.plainSubstrByWidth(e.getName().getString(), 118), x + 6, y + 6, 0xFFFFFFFF);
-            g.fill(x + 6, y + 19, x + 124, y + 23, 0xFF2A2A36);
-            g.fill(x + 6, y + 19, x + 6 + (int) (118 * healthAnim), y + 23, accent);
+            Hearts.hud(g, x + 6, y + 18, e.getHealth(), e.getMaxHealth(), gold);
         }
     }
 

@@ -74,6 +74,7 @@ public final class UltraVisuals implements ClientModInitializer {
             Finder.tick(client);
             AutoCrit.tick(client);
             Sparks.tick(client.level, client.isPaused());
+            Weather.tick(client.level, client.player, client.isPaused());
         });
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             Minecraft client = Minecraft.getInstance();

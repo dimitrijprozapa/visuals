@@ -21,7 +21,9 @@ public final class Modules {
             .color(255, 80, 120).slider("width", "Товщина", 1, 8, 2).slider("fill", "Заливка", 0, 120, 25).flag("pulse", "Пульсація", false).fx(0, 120, 80, 255));
     public static final Module OUTLINE = add(new Module("outline", "Outline ESP (кутики)", PREMIUM, false)
             .color(120, 255, 180).slider("width", "Товщина", 1, 8, 2.5f).flag("glow", "Світіння", true).fx(0, 60, 160, 255));
-    public static final Module HEALTH = add(new Module("health", "Смуга здоров'я", "Сутності", true));
+    public static final Module HEALTH = add(new Module("health", "Здоров'я (сердечка)", "Сутності", true)
+            .slider("size", "Розмір сердечок", 0.5f, 2, 1).flag("auto", "Однакові здалеку", true)
+            .flag("number", "Число HP", true));
     public static final Module NAMES = add(new Module("names", "Імена", "Сутності", true)
             .flag("distance", "Відстань", true).slider("scale", "Розмір", 0.2f, 1.5f, 0.5f)
             .flag("auto", "Однаковий здалеку", true).slider("boost", "Збільшення здалеку", 0, 1, 0.3f));
@@ -67,7 +69,8 @@ public final class Modules {
             .choice("sound", "Звук", "Вимкнено", "Досвід", "Рівень", "Дзвін", "Грім", "Ковадло")
             .flag("flash", "Спалах екрана", true).fx(0, 255, 180, 40));
     public static final Module NUMBERS = add(new Module("numbers", "Цифри шкоди", "Ефекти", true)
-            .color(255, 220, 60).slider("scale", "Розмір", 0.3f, 1.5f, 0.7f));
+            .color(255, 220, 60).slider("scale", "Розмір", 0.3f, 1.5f, 0.7f)
+            .choice("unit", "Рахувати в", "Сердечках", "HP"));
     public static final Module CIRCLE = add(new Module("circle", "Коло навколо цілі", "Ефекти", true)
             .color(80, 255, 200).choice("style", "Варіант", "Хвиля", "Два кільця", "Орбіта").slider("speed", "Швидкість", 0.2f, 3, 1).fx(0, 90, 120, 255));
     public static final Module HAT = add(new Module("hat", "Капелюх (вигляд 3-ї особи)", "Ефекти", false)
@@ -105,8 +108,11 @@ public final class Modules {
             .flag("grad", "Градієнт 2 кольорів", true).slider("spin", "Швидкість градієнта", 0, 3, 1)
             .slider("r2", "Колір 2: червоний", 0, 255, 190).slider("g2", "Колір 2: зелений", 0, 255, 90)
             .slider("b2", "Колір 2: синій", 0, 255, 255));
-    public static final Module SNOW = add(new Module("snow", "Сніг навколо", "Ефекти", false)
-            .slider("density", "Щільність", 1, 20, 6).choice("style", "Тип", "Сніг", "Зірки", "Душі", "Серця", "Іскри"));
+    public static final Module SNOW = add(new Module("snow", "Об'єкти з неба", "Ефекти", false)
+            .slider("density", "Щільність", 1, 20, 6).choice("style", "Тип", Weather.TYPES)
+            .slider("size", "Розмір", 0.4f, 3, 1).slider("radius", "Радіус навколо", 4, 24, 12)
+            .slider("fall", "Швидкість падіння", 0.1f, 3, 1).slider("sway", "Погойдування", 0, 3, 1)
+            .slider("spin", "Обертання", 0, 3, 1));
     public static final Module DEATH = add(new Module("death", "Мітка смерті", "HUD", true)
             .color(255, 70, 70));
 
@@ -121,8 +127,10 @@ public final class Modules {
             .slider("ry", "Поворот Y", -180, 180, 0).slider("rz", "Крен Z", -180, 180, 0)
             .slider("scale", "Розмір", 0.2f, 2, 1));
     public static final Module SWING = add(new Module("swing", "Анімація удару", "Руки", false)
-            .choice("style", "Варіант", "Плавна", "Як у 1.7", "Випад", "Оберт", "Без руху")
-            .slider("power", "Сила", 0.2f, 2, 1));
+            .choice("style", "Варіант", "Плавна", "Як у 1.7", "Випад", "Оберт", "Без руху", "Подвійний оберт",
+                    "Широкий розмах")
+            .slider("power", "Сила", 0.2f, 2, 1).slider("duration", "Тривалість (мс)", 200, 900, 420)
+            .flag("soft", "М'яке опускання меча", true));
     public static final Module EAT = add(new Module("eat", "Анімація поїдання", "Руки", false)
             .choice("style", "Варіант", "Погойдування", "Оберт", "Пульсація", "Коло")
             .slider("power", "Сила", 0.2f, 2, 1).slider("speed", "Швидкість", 0.2f, 3, 1));

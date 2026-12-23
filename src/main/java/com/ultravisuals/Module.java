@@ -93,7 +93,7 @@ public final class Module {
         int rgb;
         if (on("rgb")) {
             float speed = Modules.THEME.get("speed");
-            float hue = (System.nanoTime() / 1.0e9f * speed + shift) % 1f;
+            float hue = (Art.time() * speed + shift) % 1f;
             rgb = java.awt.Color.HSBtoRGB(hue, 0.75f, 1f) & 0xFFFFFF;
         } else {
             rgb = ((int) get("r") << 16) | ((int) get("g") << 8) | (int) get("b");

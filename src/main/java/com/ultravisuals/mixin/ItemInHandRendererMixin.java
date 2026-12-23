@@ -21,7 +21,8 @@ public class ItemInHandRendererMixin {
         pose.pushPose();
         try {
             float shown = Hands.apply(player, hand, swing, stack, pose);
-            original.call(player, partialTick, xRot, hand, shown, stack, equip, pose, collector, light);
+            original.call(player, partialTick, xRot, hand, shown, stack, Hands.equip(hand, equip), pose,
+                    collector, light);
         } finally {
             pose.popPose();
         }

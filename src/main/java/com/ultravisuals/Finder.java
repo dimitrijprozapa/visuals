@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
@@ -30,7 +29,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 /** Block finder, spawn spots, trajectory, items, wings, snow and death marker. */
 public final class Finder {
@@ -64,20 +62,6 @@ public final class Finder {
         ticks++;
         if (player.isDeadOrDying()) death = player.position();
 
-        if (Modules.SNOW.enabled) {
-            ThreadLocalRandom r = ThreadLocalRandom.current();
-            for (int i = 0; i < (int) Modules.SNOW.get("density"); i++) {
-                var particle = switch (Modules.SNOW.pick("style")) {
-                    case 1 -> ParticleTypes.END_ROD;
-                    case 2 -> ParticleTypes.SOUL_FIRE_FLAME;
-                    case 3 -> ParticleTypes.HEART;
-                    case 4 -> ParticleTypes.FIREWORK;
-                    default -> ParticleTypes.SNOWFLAKE;
-                };
-                level.addParticle(particle, player.getX() + r.nextDouble(-10, 10),
-                        player.getY() + r.nextDouble(2, 8), player.getZ() + r.nextDouble(-10, 10), 0, -0.05, 0);
-            }
-        }
         if (!Targets.throughWalls(client)) {
             found.clear();
             DARK.clear();
