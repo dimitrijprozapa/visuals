@@ -16,10 +16,11 @@ public final class Extras {
     private static boolean leftDown, rightDown;
     private static MobEffectInstance nightVision;
     private static int normalFov = -1;
+    private static float currentFov;
+    private static long lastFrame;
     private static float angle;
 
-    static void tick(Minecraft client, boolean zoomHeld) {
-        zoom(client, zoomHeld);
+    static void tick(Minecraft client) {
         LocalPlayer player = client.player;
         if (player == null || client.level == null) {
             nightVision = null;
@@ -51,15 +52,23 @@ public final class Extras {
         }
     }
 
-    private static void zoom(Minecraft client, boolean held) {
+    static void zoom(Minecraft client, boolean held) {
+        long now = System.nanoTime();
+        float seconds = Math.min(0.1f, (now - lastFrame) / 1.0e9f);
+        lastFrame = now;
         boolean active = held && Modules.ZOOM.enabled && client.player != null && client.gui.screen() == null;
-        if (active) {
-            if (normalFov < 0) normalFov = client.options.fov().get();
-            int now = client.options.fov().get();
-            int target = Math.min(normalFov, (int) Modules.ZOOM.get("fov"));
-            client.options.fov().set(now - (int) Math.ceil((now - target) * 0.6));
-        } else {
+        if (!active && normalFov < 0) return;
+        if (normalFov < 0) {
+            normalFov = client.options.fov().get();
+            currentFov = normalFov;
+        }
+        float target = active ? Math.min(normalFov, Modules.ZOOM.get("fov")) : normalFov;
+        // Frame-rate independent easing.
+        currentFov += (target - currentFov) * (1 - (float) Math.exp(-seconds * Modules.ZOOM.get("smooth")));
+        if (!active && Math.abs(target - currentFov) < 0.6f) {
             restoreFov(client);
+        } else {
+            client.options.fov().set(Math.round(currentFov));
         }
     }
 

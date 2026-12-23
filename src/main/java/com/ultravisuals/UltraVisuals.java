@@ -13,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,13 +46,19 @@ public final class UltraVisuals implements ClientModInitializer {
             }
             moduleKeys(client);
             Effects.tick(client);
-            Extras.tick(client, zoom.isDown());
+            Extras.tick(client);
+            Combat.tick(client);
         });
-        LevelRenderEvents.BEFORE_GIZMOS.register(context -> WorldVisuals.render(Minecraft.getInstance()));
+        LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
+            Minecraft client = Minecraft.getInstance();
+            Extras.zoom(client, zoom.isDown()); // every frame, for a smooth transition
+            WorldVisuals.render(client);
+        });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ID, "hud"), Hud::render);
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (level.isClientSide() && player == Minecraft.getInstance().player && !player.isSpectator()) {
                 Effects.attack(Minecraft.getInstance(), entity);
+                if (entity instanceof LivingEntity living) Combat.track(living);
             }
             return InteractionResult.PASS; // never changes the attack itself
         });

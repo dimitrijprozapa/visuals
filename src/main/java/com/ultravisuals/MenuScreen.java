@@ -110,8 +110,11 @@ public final class MenuScreen extends Screen {
         int x = left + 258;
         String bind = binding == selected ? "Натисніть клавішу..." : "Клавіша: " + (selected.key < 0 ? "немає"
                 : InputConstants.Type.KEYSYM.getOrCreate(selected.key).getDisplayName().getString());
-        g.fill(x, top + 8, left + W - 8, top + 24, 0xFF25253A);
-        g.text(font, font.plainSubstrByWidth(bind, 146), x + 4, top + 12, accent);
+        Hud.round(g, x, top + 8, 134, 16, 0xFF25253A);
+        g.text(font, font.plainSubstrByWidth(bind, 126), x + 4, top + 12, accent);
+        // Separate button that removes the binding.
+        Hud.round(g, x + 137, top + 8, 17, 16, selected.key < 0 ? 0xFF25253A : 0xFFB0364A);
+        g.centeredText(font, "X", x + 146, top + 12, 0xFFFFFFFF);
 
         g.enableScissor(x, top + 30, left + W - 8, top + H - 6);
         int y = top + 32 - settingScroll;
@@ -167,7 +170,14 @@ public final class MenuScreen extends Screen {
             }
         }
         if (selected == null) return false;
-        if (in(mx, my, left + 258, top + 8, W - 266, 16)) {
+        if (in(mx, my, left + 395, top + 8, 17, 16)
+                || (event.button() == 1 && in(mx, my, left + 258, top + 8, 134, 16))) {
+            selected.key = -1;
+            binding = null;
+            Config.save();
+            return true;
+        }
+        if (in(mx, my, left + 258, top + 8, 134, 16)) {
             binding = selected;
             return true;
         }
@@ -224,7 +234,8 @@ public final class MenuScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         if (binding != null) {
             // Esc or Delete clears the binding.
-            binding.key = event.isEscape() || event.key() == InputConstants.KEY_DELETE ? -1 : event.key();
+            binding.key = event.isEscape() || event.key() == InputConstants.KEY_DELETE
+                    || event.key() == InputConstants.KEY_BACKSPACE ? -1 : event.key();
             binding = null;
             Config.save();
             return true;

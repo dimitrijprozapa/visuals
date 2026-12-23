@@ -23,6 +23,7 @@ public final class WorldVisuals {
         entities(client, partial);
         trail();
         rings(partial);
+        Combat.world(client, partial);
     }
 
     private static void blockOutline(Minecraft client) {
@@ -73,9 +74,15 @@ public final class WorldVisuals {
             if (Modules.NAMES.enabled) {
                 String text = e.getName().getString();
                 if (Modules.NAMES.on("distance")) text += String.format(" [%.1fм]", client.player.distanceTo(e));
-                top(Gizmos.billboardText(text, at.add(0, e.getBbHeight() + 0.5, 0),
+                // World-space text shrinks with distance, so grow it to compensate.
+                float distance = client.player.distanceTo(e);
+                float factor = 1;
+                if (Modules.NAMES.on("auto") && distance > 6) {
+                    factor = distance / 6 * (1 + Modules.NAMES.get("boost") * Math.min(1f, (distance - 6) / 40));
+                }
+                top(Gizmos.billboardText(text, at.add(0, e.getBbHeight() + 0.5 + (factor - 1) * 0.12, 0),
                         TextGizmo.Style.forColorAndCentered(0xFFFFFFFF)
-                                .withScale(Modules.NAMES.get("scale"))), xray);
+                                .withScale(Modules.NAMES.get("scale") * factor)), xray);
             }
             if (Modules.TRACERS.enabled) {
                 top(Gizmos.line(tracerStart, box.getCenter(), Modules.TRACERS.argb(0),

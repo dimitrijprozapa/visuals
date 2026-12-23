@@ -20,7 +20,8 @@ public final class Modules {
             .color(120, 255, 180).slider("width", "Товщина", 1, 8, 2.5f).flag("glow", "Світіння", true));
     public static final Module HEALTH = add(new Module("health", "Смуга здоров'я", "Сутності", true));
     public static final Module NAMES = add(new Module("names", "Імена", "Сутності", true)
-            .flag("distance", "Відстань", true).slider("scale", "Розмір", 0.2f, 1.5f, 0.5f));
+            .flag("distance", "Відстань", true).slider("scale", "Розмір", 0.2f, 1.5f, 0.5f)
+            .flag("auto", "Однаковий здалеку", true).slider("boost", "Збільшення здалеку", 0, 1, 0.3f));
     public static final Module TRACERS = add(new Module("tracers", "Лінії до сутностей", "Сутності", false)
             .color(255, 210, 80).slider("width", "Товщина", 1, 6, 1.5f));
 
@@ -50,9 +51,23 @@ public final class Modules {
             .color(170, 90, 255).slider("radius", "Радіус", 0.5f, 2, 0.9f));
     public static final Module BRIGHT = add(new Module("bright", "Яскравість (одиночна гра)", "Світ", false));
     public static final Module ZOOM = add(new Module("zoom", "Зум (клавіша Z)", "Світ", true)
-            .slider("fov", "Кут огляду при зумі", 30, 60, 30));
+            .slider("fov", "Кут огляду при зумі", 30, 60, 30)
+            .slider("smooth", "Різкість анімації", 3, 20, 8));
     public static final Module TINT = add(new Module("tint", "Кольоровий фільтр", "Світ", false)
             .color(80, 60, 200).slider("strength", "Сила", 5, 90, 30));
+
+    public static final Module KILL = add(new Module("kill", "Ефект вбивства", "Ефекти", true)
+            .color(255, 60, 120).slider("count", "Частинки", 10, 80, 40).flag("sound", "Звук", true)
+            .flag("flash", "Спалах екрана", true));
+    public static final Module NUMBERS = add(new Module("numbers", "Цифри шкоди", "Ефекти", true)
+            .color(255, 220, 60).slider("scale", "Розмір", 0.3f, 1.5f, 0.7f));
+    public static final Module CIRCLE = add(new Module("circle", "Коло навколо цілі", "Ефекти", true)
+            .color(80, 255, 200));
+    public static final Module HAT = add(new Module("hat", "Капелюх (вигляд 3-ї особи)", "Ефекти", false)
+            .color(255, 80, 200).slider("size", "Радіус", 0.3f, 1.2f, 0.6f));
+    public static final Module KILLS = add(new Module("kills", "Лічильник вбивств", "HUD", true));
+    public static final Module SPEED = add(new Module("speed", "Швидкість і напрямок", "HUD", true));
+    public static final Module NOTIFY = add(new Module("notify", "Сповіщення", "HUD", true));
 
     private static Module add(Module m) {
         ALL.add(m);
