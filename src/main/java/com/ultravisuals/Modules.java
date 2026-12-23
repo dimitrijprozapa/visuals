@@ -195,6 +195,11 @@ public final class Modules {
             .flag("grad", "Градієнт 2 кольорів", true).slider("spin", "Швидкість градієнта", 0, 3, 0.3f)
             .slider("r2", "Колір 2: червоний", 0, 255, 150).slider("g2", "Колір 2: зелений", 0, 255, 80)
             .slider("b2", "Колір 2: синій", 0, 255, 255));
+    public static final Module NIGHT = add(new Module("night", "Зоряне небо", "Світ", false)
+            .color(150, 90, 255).slider("strength", "Яскравість", 0.2f, 1, 0.8f).slider("stars", "Кількість зірок", 100, 700, 400)
+            .flag("milky", "Чумацький Шлях", true).flag("nebula", "Туманності", true).flag("moon", "Великий місяць", true)
+            .flag("photo", "Аніме на небі", true)
+            .choice("quality", "Якість фото", "Середня", "Низька", "Висока", "Максимальна"));
     public static final Module METEORS = add(new Module("meteors", "Падаючі зірки", "Світ", false)
             .color(180, 220, 255).slider("count", "Кількість", 1, 12, 5));
     public static final Module FIREFLIES = add(new Module("fireflies", "Світлячки", "Світ", false)

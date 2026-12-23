@@ -10,9 +10,77 @@ import java.util.Random;
 public final class Sky {
     static void world(Minecraft client, float partial) {
         Vec3 eye = client.player.getEyePosition(partial);
+        if (Modules.NIGHT.enabled) night(eye);
         if (Modules.AURORA.enabled) aurora(eye);
         if (Modules.METEORS.enabled) meteors(eye);
         if (Modules.FIREFLIES.enabled) fireflies(client, eye);
+    }
+
+    private static final double DOME = 90;
+    private static final int[] STAR_TINTS = {0xFFFFFFFF, 0xFFBFD4FF, 0xFFFFE9B8, 0xFFFFC4E6};
+
+    private static Vec3 dome(Vec3 eye, double x, double y, double z) {
+        return eye.add(new Vec3(x, y, z).normalize().scale(DOME));
+    }
+
+    /** Point of the Milky Way band: a tilted arch across the sky. */
+    private static Vec3 band(Vec3 eye, double a, double off) {
+        return dome(eye, Math.cos(a), Math.sin(a) * 0.85 + off * 0.5, Math.sin(a) * 0.5 - off);
+    }
+
+    /** A very faint cloud of light; thinner than Art.glow, for huge shapes. */
+    private static void haze(Vec3 at, float radius, int color, float alpha) {
+        for (int i = 0; i < 6; i++) {
+            Art.disc(at, radius * (1 - i / 6f), Module.alpha(color, alpha), 16);
+        }
+    }
+
+    /** Stars, Milky Way, nebulae and a moon. The same seed gives the same sky every frame. */
+    private static void night(Vec3 eye) {
+        Module m = Modules.NIGHT;
+        float bright = m.get("strength"), time = Art.time();
+        Random r = new Random(2026);
+        if (m.on("nebula")) {
+            double[][] places = {{-0.8, 0.55, -0.4}, {0.6, 0.4, 0.75}, {0.2, 0.8, -0.65}};
+            for (int n = 0; n < places.length; n++) {
+                int color = n == 1 ? 0xFFFF5FB0 : n == 2 ? 0xFF3A8CFF : Art.color(m, 0);
+                for (int i = 0; i < 7; i++) {
+                    Vec3 at = dome(eye, places[n][0] + r.nextGaussian() * 0.13,
+                            places[n][1] + r.nextGaussian() * 0.08, places[n][2] + r.nextGaussian() * 0.13);
+                    haze(at, 8 + r.nextFloat() * 10, color, 0.03f * bright);
+                }
+            }
+        }
+        if (m.on("milky")) {
+            for (int i = 0; i < 26; i++) {
+                double a = Math.PI * (i + 0.5) / 26;
+                haze(band(eye, a, r.nextGaussian() * 0.05), 7 + r.nextFloat() * 5,
+                        i % 3 == 0 ? Art.color(m, 0.3f) : 0xFFB8C8FF, 0.022f * bright);
+            }
+            int dust = (int) (260 * Perf.scale);
+            for (int i = 0; i < dust; i++) {
+                Vec3 at = band(eye, r.nextDouble() * Math.PI, r.nextGaussian() * 0.09);
+                Art.disc(at, 0.07f + r.nextFloat() * 0.08f, Module.alpha(0xFFDDE4FF, bright * 0.55f), 4);
+            }
+        }
+        int count = (int) (m.get("stars") * Perf.scale);
+        for (int i = 0; i < count; i++) {
+            double angle = r.nextDouble() * Math.PI * 2, height = 0.08 + r.nextDouble() * 0.92;
+            double flat = Math.sqrt(1 - height * height);
+            Vec3 at = dome(eye, Math.cos(angle) * flat, height, Math.sin(angle) * flat);
+            float size = 0.09f + (float) Math.pow(r.nextDouble(), 5) * 0.35f;
+            int color = STAR_TINTS[r.nextInt(STAR_TINTS.length)];
+            float twinkle = 0.65f + 0.35f * (float) Math.sin(time * (1 + r.nextFloat() * 2) + i);
+            Art.disc(at, size, Module.alpha(color, bright * twinkle), 4);
+            if (size > 0.32f) haze(at, size * 3, color, 0.05f * bright * twinkle);
+        }
+        if (m.on("moon")) {
+            Vec3 at = dome(eye, 0.55, 0.6, -0.58);
+            haze(at, 17, Art.color(m, 0), 0.035f * bright);
+            haze(at, 9, 0xFFD8D0FF, 0.06f * bright);
+            Art.disc(at, 5, Module.alpha(0xFFFFF4E0, bright), 40);
+        }
+        if (m.on("photo")) SkyPhoto.draw(eye, m.get("strength"), m.pick("quality"));
     }
 
     /** Three waving curtains of light high above the player. */
