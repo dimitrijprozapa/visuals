@@ -38,7 +38,7 @@ public final class Extras {
             }
             nightVision = null;
         }
-        if (Modules.AURA.enabled && !client.isPaused() && !client.options.getCameraType().isFirstPerson()
+        if (Modules.AURA.enabled && Modules.AURA.pick("style") == 0 && !client.isPaused() && !client.options.getCameraType().isFirstPerson()
                 && !player.isInvisible()) {
             angle += 0.35f * Modules.AURA.get("speed");
             int count = (int) Modules.AURA.get("count");

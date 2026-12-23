@@ -20,6 +20,7 @@ public final class Config {
     }
 
     private static final class Data {
+        boolean premium;
         Map<String, Entry> modules = new LinkedHashMap<>();
     }
 
@@ -28,10 +29,11 @@ public final class Config {
     }
 
     public static void load() {
-        if (!Files.exists(file())) return;
         try {
+            if (!Files.exists(file())) return;
             Data data = GSON.fromJson(Files.readString(file()), Data.class);
             if (data == null || data.modules == null) return;
+            Modules.premiumUnlocked = data.premium;
             for (Module m : Modules.ALL) {
                 Entry e = data.modules.get(m.id);
                 if (e == null) continue;
@@ -45,11 +47,17 @@ public final class Config {
             }
         } catch (IOException | RuntimeException ex) {
             UltraVisuals.LOG.warn("Cannot read config, using defaults", ex);
+        } finally {
+            // Locked features never run, whatever the defaults or an old config say.
+            for (Module m : Modules.ALL) {
+                if (Modules.locked(m)) m.enabled = false;
+            }
         }
     }
 
     public static void save() {
         Data data = new Data();
+        data.premium = Modules.premiumUnlocked;
         for (Module m : Modules.ALL) {
             Entry e = new Entry();
             e.enabled = m.enabled;

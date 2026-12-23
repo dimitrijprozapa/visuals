@@ -18,7 +18,9 @@ public final class MenuScreen extends Screen {
 
     private final Map<Module, Float> knobs = new HashMap<>();
     private final long opened = System.nanoTime();
-    private EditBox search;
+    private static final String PROMO = "?!mine!?";
+    private EditBox search, promo;
+    private boolean asking, wrongCode;
     private String query = "";
     private Module selected, binding;
     private Module.Setting dragging;
@@ -26,6 +28,8 @@ public final class MenuScreen extends Screen {
 
     public MenuScreen() {
         super(Component.literal("UltraVisuals"));
+        // Every visit to the premium tab goes through its window again.
+        if (category.equals(Modules.PREMIUM)) category = Modules.CATEGORIES[0];
     }
 
     @Override
@@ -40,11 +44,67 @@ public final class MenuScreen extends Screen {
             listScroll = 0;
         });
         addRenderableWidget(search);
+
+        String typed = promo == null ? "" : promo.getValue();
+        promo = new EditBox(font, width / 2 - 80, height / 2 - 8, 160, 18, Component.literal("Промокод"));
+        promo.setMaxLength(32);
+        promo.setValue(typed);
+        promo.setHint(Component.literal("Введіть промокод..."));
+        promo.setResponder(s -> wrongCode = false);
+        addRenderableWidget(promo);
+        ask(asking);
+    }
+
+    /** Shows or hides the promo code window. */
+    private void ask(boolean show) {
+        asking = show;
+        wrongCode = false;
+        dragging = null;
+        binding = null;
+        // The window always looks the same; once unlocked, the field may simply stay empty.
+        promo.visible = show;
+        search.visible = !show;
+        search.setFocused(false);
+        promo.setFocused(show);
+        setFocused(show ? promo : null);
+        if (!show) promo.setValue("");
+    }
+
+    private void redeem() {
+        if (!Modules.premiumUnlocked && !promo.getValue().trim().equals(PROMO)) {
+            wrongCode = true;
+            return;
+        }
+        Modules.premiumUnlocked = true;
+        Config.save();
+        ask(false);
+        category = Modules.PREMIUM;
+        search.setValue("");
+        selected = null;
+        listScroll = 0;
+    }
+
+    private void promoWindow(GuiGraphicsExtractor g, int mouseX, int mouseY, int accent) {
+        int x = width / 2 - 100, y = height / 2 - 48;
+        g.fill(0, 0, width, height, 0xB0000000);
+        for (int i = 5; i > 0; i--) {
+            Hud.round(g, x - i, y - i, 200 + i * 2, 96 + i * 2, Module.alpha(accent, 0.09f));
+        }
+        Hud.round(g, x, y, 200, 96, 0xFF14141F);
+        g.centeredText(font, "★ Преміум ★", width / 2, y + 9, accent);
+        g.centeredText(font, wrongCode ? "Невірний промокод" : "Введіть промокод", width / 2, y + 24,
+                wrongCode ? 0xFFFF6C7A : 0xFFB0B0C0);
+        for (int i = 0; i < 2; i++) {
+            int bx = x + 20 + i * 84;
+            Hud.round(g, bx, y + 68, 76, 18, in(mouseX, mouseY, bx, y + 68, 76, 18) ? 0xFF3A3A5A : 0xFF25253A);
+            g.centeredText(font, i == 0 ? "Активувати" : "Скасувати", bx + 38, y + 73, 0xFFFFFFFF);
+        }
     }
 
     private List<Module> shown() {
         String q = query.trim().toLowerCase(java.util.Locale.ROOT);
         return Modules.ALL.stream()
+                .filter(m -> !Modules.locked(m))
                 .filter(m -> q.isEmpty() ? m.category.equals(category)
                         : m.name.toLowerCase(java.util.Locale.ROOT).contains(q))
                 .toList();
@@ -74,6 +134,12 @@ public final class MenuScreen extends Screen {
                 Module.alpha(accent, 0.3f), accent & 0xFFFFFF);
         if (progress() < 1) return;
 
+        if (asking) {
+            promoWindow(g, mouseX, mouseY, accent);
+            super.extractRenderState(g, mouseX, mouseY, delta);
+            return;
+        }
+
         g.text(font, "UltraVisuals", left + 10, top + 12, accent);
         int cy = top + 32;
         for (String c : Modules.CATEGORIES) {
@@ -81,7 +147,9 @@ public final class MenuScreen extends Screen {
             boolean hover = in(mouseX, mouseY, left + 6, cy, 80, ROW);
             if (active || hover) Hud.round(g, left + 6, cy, 80, ROW - 2, active ? 0xFF2A2A44 : 0xFF1C1C2C);
             if (active) g.fill(left + 6, cy + 3, left + 8, cy + ROW - 5, accent);
-            g.text(font, c, left + 12, cy + 5, active ? accent : 0xFFB0B0C0);
+            boolean premium = c.equals(Modules.PREMIUM);
+            g.text(font, premium ? (Modules.premiumUnlocked ? "★ " : "☆ ") + c : c, left + 12, cy + 5,
+                    active ? accent : premium ? 0xFFFFD050 : 0xFFB0B0C0);
             cy += ROW;
         }
 
@@ -168,8 +236,15 @@ public final class MenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (super.mouseClicked(event, doubleClick)) return true;
         double mx = event.x(), my = event.y();
+        if (asking) {
+            int x = width / 2 - 100, y = height / 2 - 48;
+            if (in(mx, my, x + 20, y + 68, 76, 18)) redeem();
+            else if (in(mx, my, x + 104, y + 68, 76, 18)) ask(false);
+            else super.mouseClicked(event, doubleClick);
+            return true;
+        }
+        if (super.mouseClicked(event, doubleClick)) return true;
         if (my >= top + H - 21 && my < top + H - 5) {
             boolean settingsColumn = mx >= left + 258 && mx < left + W - 8;
             int x = settingsColumn ? left + 258 : left + 94;
@@ -182,6 +257,10 @@ public final class MenuScreen extends Screen {
         int cy = top + 32;
         for (String c : Modules.CATEGORIES) {
             if (in(mx, my, left + 6, cy, 80, ROW)) {
+                if (c.equals(Modules.PREMIUM) && (!category.equals(c) || !query.isEmpty())) {
+                    ask(true);
+                    return true;
+                }
                 category = c;
                 search.setValue("");
                 listScroll = 0;
@@ -229,6 +308,9 @@ public final class MenuScreen extends Screen {
                 } else if (s.toggle) {
                     s.value = s.value > 0.5f ? 0 : 1;
                     Config.save();
+                } else if (event.button() == 1) {
+                    s.value = s.def;
+                    Config.save();
                 } else {
                     dragging = s;
                     drag(mx);
@@ -260,12 +342,24 @@ public final class MenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+        if (asking) return true;
         scroll(mx >= left + 252, (int) (-vertical * ROW));
         return true;
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (asking) {
+            if (event.isEscape()) {
+                ask(false);
+                return true;
+            }
+            if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
+                redeem();
+                return true;
+            }
+            return super.keyPressed(event);
+        }
         if (binding != null) {
             // Esc or Delete clears the binding.
             binding.key = event.isEscape() || event.key() == InputConstants.KEY_DELETE

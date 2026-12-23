@@ -16,12 +16,19 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -30,8 +37,12 @@ public final class Finder {
     private record Found(BlockPos pos, int color) {
     }
 
+    private record Chest(BlockPos pos, String name, int color, double distance) {
+    }
+
     private static List<Found> found = new ArrayList<>(), scanning = new ArrayList<>();
     private static final List<BlockPos> DARK = new ArrayList<>();
+    private static final List<Chest> CHESTS = new ArrayList<>();
     private static int slice, ticks;
     private static Vec3 death;
     private static ClientLevel lastLevel;
@@ -45,6 +56,7 @@ public final class Finder {
             found = new ArrayList<>();
             scanning = new ArrayList<>();
             DARK.clear();
+            CHESTS.clear();
             slice = 0;
             lastLevel = level;
         }
@@ -69,9 +81,12 @@ public final class Finder {
         if (!Targets.throughWalls(client)) {
             found.clear();
             DARK.clear();
+            CHESTS.clear();
             return;
         }
-        if (Modules.ORES.enabled || Modules.CHESTS.enabled) scan(level, player);
+        if (!Modules.CHESTS.enabled) CHESTS.clear();
+        else if (ticks % 5 == 0) scanChests(level, player);
+        if (Modules.ORES.enabled) scan(level, player);
         else found.clear();
         if (!Modules.LIGHT.enabled) DARK.clear();
         else if (ticks % 10 == 0) scanDark(level, player);
@@ -105,11 +120,114 @@ public final class Finder {
             if (o.on("gold") && (s.is(Blocks.GOLD_ORE) || s.is(Blocks.DEEPSLATE_GOLD_ORE))) return 0xFFFFD020;
             if (o.on("iron") && (s.is(Blocks.IRON_ORE) || s.is(Blocks.DEEPSLATE_IRON_ORE))) return 0xFFE0B090;
         }
-        if (Modules.CHESTS.enabled && (s.is(Blocks.CHEST) || s.is(Blocks.TRAPPED_CHEST)
-                || s.is(Blocks.ENDER_CHEST) || s.is(Blocks.BARREL))) {
-            return Modules.CHESTS.argb(0);
-        }
         return 0;
+    }
+
+    /** Chests are block entities, so only those need checking, even at a long range. */
+    private static void scanChests(ClientLevel level, LocalPlayer player) {
+        CHESTS.clear();
+        Module m = Modules.CHESTS;
+        double range = m.get("range");
+        int reach = (int) Math.ceil(range / 16), px = player.getBlockX() >> 4, pz = player.getBlockZ() >> 4;
+        for (int cx = px - reach; cx <= px + reach; cx++) {
+            for (int cz = pz - reach; cz <= pz + reach; cz++) {
+                if (!level.hasChunk(cx, cz)) continue;
+                for (BlockEntity be : level.getChunk(cx, cz).getBlockEntities().values()) {
+                    String key, name;
+                    int typed;
+                    if (be instanceof TrappedChestBlockEntity) {
+                        key = "trapped";
+                        name = "Пастка";
+                        typed = 0xFF4040;
+                    } else if (be instanceof ChestBlockEntity) {
+                        key = "chest";
+                        name = "Скриня";
+                        typed = 0xFFAA28;
+                    } else if (be instanceof EnderChestBlockEntity) {
+                        key = "ender";
+                        name = "Ендер-скриня";
+                        typed = 0xB050FF;
+                    } else if (be instanceof BarrelBlockEntity) {
+                        key = "barrel";
+                        name = "Бочка";
+                        typed = 0xC8905A;
+                    } else if (be instanceof ShulkerBoxBlockEntity) {
+                        key = "shulker";
+                        name = "Шалкер";
+                        typed = 0xFF70D0;
+                    } else {
+                        continue;
+                    }
+                    if (!m.on(key)) continue;
+                    BlockPos p = be.getBlockPos();
+                    double distance = Math.sqrt(player.distanceToSqr(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
+                    if (distance > range) continue;
+                    int color = m.on("types") ? typed | ((int) m.get("alpha") << 24) : m.argb(0);
+                    CHESTS.add(new Chest(p.immutable(), name, color, distance));
+                }
+            }
+        }
+        CHESTS.sort(Comparator.comparingDouble(Chest::distance)); // nearest ones survive the limit
+        int limit = (int) m.get("limit");
+        if (CHESTS.size() > limit) CHESTS.subList(limit, CHESTS.size()).clear();
+    }
+
+    private static void chests(Minecraft client, float partial) {
+        Module m = Modules.CHESTS;
+        float width = m.get("width"), now = Art.time();
+        int style = m.pick("style");
+        Vec3 view = client.player.getViewVector(partial);
+        Vec3 eye = client.player.getEyePosition(partial);
+        for (Chest chest : CHESTS) {
+            BlockPos p = chest.pos();
+            AABB box = new AABB(p).deflate(0.06);
+            Vec3 center = box.getCenter();
+            int color = chest.color();
+            double distance = eye.distanceTo(center);
+            int fill = ((int) m.get("fill") << 24) | (color & 0xFFFFFF);
+            if (m.on("glow")) {
+                Gizmos.cuboid(box.inflate(0.05), GizmoStyle.stroke(Module.alpha(color, 0.25f), width * 3))
+                        .setAlwaysOnTop();
+            }
+            if (style == 0 || style == 3) {
+                Gizmos.cuboid(box, style == 0 ? GizmoStyle.strokeAndFill(color, width, fill)
+                        : GizmoStyle.stroke(color, width)).setAlwaysOnTop();
+            } else if (style == 1) {
+                corners(box, color, width);
+            } else {
+                Art.crystal(center, 0.4f, 0.45f, now, Module.alpha(color, 0.75f), true);
+            }
+            // A marker that keeps about the same size on screen however far the chest is.
+            float grow = (float) Math.max(1, distance / 14);
+            if (m.on("marker") && distance > 14) {
+                Art.crystal(center.add(0, 0.8 + 0.3 * grow, 0), 0.13f * grow, 0.22f * grow, now * 2, color, true);
+            }
+            if (m.on("label")) {
+                Gizmos.billboardText(String.format("%s %.0fм", chest.name(), distance),
+                        center.add(0, 0.75 + (distance > 14 && m.on("marker") ? 0.65 * grow : 0), 0),
+                        TextGizmo.Style.forColorAndCentered(color | 0xFF000000)
+                                .withScale(m.get("text") * (float) Math.max(1, distance / 7))).setAlwaysOnTop();
+            }
+            if (m.on("beam")) {
+                Art.line(center, center.add(0, 40, 0), Module.alpha(color, 0.3f), width * 3, true);
+                Art.line(center, center.add(0, 40, 0), color, width * 0.6f, true);
+            }
+            if (m.on("tracer")) Art.line(eye.add(view.scale(0.7)), center, color, width * 0.5f, true);
+        }
+    }
+
+    private static void corners(AABB b, int color, float width) {
+        double[] xs = {b.minX, b.maxX}, ys = {b.minY, b.maxY}, zs = {b.minZ, b.maxZ};
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < 2; j++) {
+                for (int k = 0; k < 2; k++) {
+                    Vec3 p = new Vec3(xs[i], ys[j], zs[k]);
+                    Art.line(p, p.add(i == 0 ? 0.25 : -0.25, 0, 0), color, width, true);
+                    Art.line(p, p.add(0, j == 0 ? 0.25 : -0.25, 0), color, width, true);
+                    Art.line(p, p.add(0, 0, k == 0 ? 0.25 : -0.25), color, width, true);
+                }
+            }
+        }
     }
 
     private static void scanDark(ClientLevel level, LocalPlayer player) {
@@ -142,13 +260,22 @@ public final class Finder {
                 Gizmos.line(a.add(0.6, 0, 0), a.add(0, 0, 0.6), Modules.LIGHT.argb(0), 2);
             }
             if (Modules.PATH.enabled) trajectory(client, partial);
+            if (Modules.CHESTS.enabled) chests(client, partial);
         }
         if (Modules.ITEMS.enabled) items(client, partial, xray);
         if (Modules.WINGS.enabled && !client.options.getCameraType().isFirstPerson() && !player.isInvisible()) {
-            wings(player, partial);
+            Cosmetics.wings(player, partial);
         }
         if (Modules.DEATH.enabled && death != null && !player.isDeadOrDying()) {
-            Gizmos.line(death, death.add(0, 60, 0), Modules.DEATH.argb(0), 6).setAlwaysOnTop();
+            Art.line(death, death.add(0, 60, 0), Module.alpha(Modules.DEATH.argb(0), 0.12f), 42, true);
+            Art.line(death, death.add(0, 60, 0), Module.alpha(Modules.DEATH.argb(0), 0.25f), 20, true);
+            Art.line(death, death.add(0, 60, 0), 0xC0FFFFFF, 2, true);
+            float spin = Art.time();
+            for (int i = 0; i < 3; i++) {
+                float rise = (spin * 0.35f + i / 3f) % 1;
+                Sparks.halo(death.add(0, rise * 3, 0), 0.9 - rise * 0.4, Module.alpha(Modules.DEATH.argb(0), 1 - rise));
+            }
+            Art.line(death, death.add(0, 60, 0), Modules.DEATH.argb(0), 6, true);
         }
     }
 
@@ -185,46 +312,24 @@ public final class Finder {
         }
         Vec3 pos = p.getEyePosition(partial).add(0, -0.1, 0);
         Vec3 velocity = p.getViewVector(partial).scale(speed);
+        List<Vec3> path = new ArrayList<>();
         for (int i = 0; i < 100; i++) {
             Vec3 next = pos.add(velocity);
             HitResult hit = client.level.clip(new ClipContext(pos, next,
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             Vec3 end = hit.getType() == HitResult.Type.MISS ? next : hit.getLocation();
-            if (i > 0) Gizmos.line(pos, end, Modules.PATH.argb(i / 40f), 2.5f);
+            if (i > 0) path.add(pos);
             if (hit.getType() != HitResult.Type.MISS) {
+                path.add(end);
+                Art.stroke(Modules.PATH, path, 0.025f, false, 1, 1);
                 Gizmos.cuboid(new AABB(end, end).inflate(0.2), GizmoStyle.stroke(Modules.PATH.argb(0), 3));
                 return;
             }
             pos = next;
             velocity = velocity.scale(0.99).add(0, -gravity, 0);
         }
-    }
-
-    private static void wings(LocalPlayer p, float partial) {
-        double yaw = Math.toRadians(p.getPreciseBodyRotation(partial));
-        Vec3 forward = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
-        Vec3 side = new Vec3(-forward.z, 0, forward.x);
-        Vec3 root = p.getPosition(partial).add(0, p.getBbHeight() * 0.72, 0).subtract(forward.scale(0.25));
-        double flap = Math.sin((ticks + partial) * 0.18 * Modules.WINGS.get("speed")) * 0.25;
-        float size = Modules.WINGS.get("size");
-        double[][] shape = switch (Modules.WINGS.pick("style")) {
-            case 1 -> new double[][]{{0.45, 0.6}, {1.3, 0.75}, {0.9, 0.2}, {1.15, -0.35}, {0.6, -0.05}, {0.45, -0.55}};
-            case 2 -> new double[][]{{0.55, 0.7}, {1.0, 0.55}, {0.8, 0.05}, {0.25, 0}, {0.75, -0.5}, {0.3, -0.55}};
-            default -> new double[][]{{0.5, 0.45}, {1.0, 0.6}, {1.15, 0.2}, {0.9, -0.15}, {0.55, -0.4}, {0.2, -0.3}};
-        };
-        for (int s = -1; s <= 1; s += 2) {
-            Vec3 previous = root;
-            for (int i = 0; i < shape.length; i++) {
-                Vec3 point = root.add(side.scale(s * shape[i][0] * size))
-                        .add(0, shape[i][1] * size, 0)
-                        .subtract(forward.scale(shape[i][0] * (0.35 + flap)));
-                int color = Modules.WINGS.argb(i / 8f);
-                Gizmos.line(previous, point, color, 3);
-                Gizmos.line(root, point, Module.alpha(color, 0.5f), 2);
-                previous = point;
-            }
-            Gizmos.line(previous, root, Modules.WINGS.argb(0), 3);
-        }
+        path.add(pos);
+        Art.stroke(Modules.PATH, path, 0.025f, false, 1, 1);
     }
 
     static void hud(Minecraft client, GuiGraphicsExtractor g) {

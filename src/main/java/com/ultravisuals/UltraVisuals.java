@@ -72,6 +72,8 @@ public final class UltraVisuals implements ClientModInitializer {
             Extras.tick(client);
             Combat.tick(client);
             Finder.tick(client);
+            AutoCrit.tick(client);
+            Sparks.tick(client.level, client.isPaused());
         });
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             Minecraft client = Minecraft.getInstance();
@@ -90,7 +92,7 @@ public final class UltraVisuals implements ClientModInitializer {
 
     private void moduleKeys(Minecraft client) {
         for (Module m : Modules.ALL) {
-            boolean down = m.key >= 0 && client.gui.screen() == null
+            boolean down = m.key >= 0 && !Modules.locked(m) && client.gui.screen() == null
                     && InputConstants.isKeyDown(client.getWindow(), m.key);
             if (!down) {
                 held.remove(m);

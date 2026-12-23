@@ -8,7 +8,7 @@ public final class Module {
         public final String label;
         public final float min, max;
         public final boolean toggle;
-        public float value;
+        public float value, def;
         public String[] options; // non-null: a list of variants
 
         Setting(String label, float min, float max, float value, boolean toggle) {
@@ -16,6 +16,7 @@ public final class Module {
             this.min = min;
             this.max = max;
             this.value = value;
+            this.def = value;
             this.toggle = toggle;
         }
 
@@ -51,6 +52,20 @@ public final class Module {
         s.options = options;
         settings.put(k, s);
         return this;
+    }
+
+    /** Graphics settings shared by everything that draws shapes. */
+    Module fx(int look, int r2, int g2, int b2) {
+        choice("look", "Графіка", Art.LOOKS);
+        settings.get("look").value = settings.get("look").def = look;
+        return slider("thick", "Об'єм / товщина", 0.3f, 3, 1)
+                .slider("glow", "Сяйво", 0, 1, 0.6f)
+                .flag("beat", "Пульсація ліній", false)
+                .slider("spin", "Швидкість анімації", 0, 3, 1)
+                .flag("grad", "Градієнт 2 кольорів", true)
+                .slider("r2", "Колір 2: червоний", 0, 255, r2)
+                .slider("g2", "Колір 2: зелений", 0, 255, g2)
+                .slider("b2", "Колір 2: синій", 0, 255, b2);
     }
 
     public int pick(String k) {

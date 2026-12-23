@@ -49,7 +49,7 @@ public final class Hud {
         if (Modules.LIST.enabled) {
             int y = 6, i = 0;
             for (Module m : Modules.ALL) {
-                if (!m.enabled || m == Modules.THEME || m == Modules.TARGETS || m == Modules.LIST) continue;
+                if (!m.enabled || m == Modules.THEME || m == Modules.TARGETS || m == Modules.LIST || m == Modules.GFX) continue;
                 int c = Modules.THEME.argb(i++ * 0.03f) | 0xFF000000;
                 int x = w - client.font.width(m.name) - 10;
                 g.fill(x - 4, y, w, y + 11, 0x90101018);

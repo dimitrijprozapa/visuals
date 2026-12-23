@@ -69,6 +69,10 @@ public final class Effects {
         while (TRAIL.size() > (int) Modules.TRAIL.get("length")) TRAIL.pollFirst();
 
         int trailStyle = Modules.TRAIL.pick("style");
+        if (Modules.TRAIL.enabled && trailStyle < 2 && !TRAIL.isEmpty()
+                && player.position().distanceToSqr(player.xo, player.yo, player.zo) > 0.002) {
+            Sparks.ember(player.position().add(0, 0.15, 0), Art.color(Modules.TRAIL, 0.5f));
+        }
         if (Modules.TRAIL.enabled && trailStyle >= 2 && !TRAIL.isEmpty()
                 && player.position().distanceToSqr(player.xo, player.yo, player.zo) > 0.002) {
             var particle = trailStyle == 2
@@ -81,6 +85,8 @@ public final class Effects {
             Vec3 at = player.position().add(0, 0.05, 0);
             float size = Modules.JUMP.get("size");
             int style = Modules.JUMP.pick("style");
+            Sparks.dust(at, size);
+            Sparks.shockwave(at, Art.color(Modules.JUMP, 0), size * 1.3f);
             if (style == 2) {
                 DustParticleOptions dust = new DustParticleOptions(Modules.JUMP.argb(0) & 0xFFFFFF, 1.2f);
                 for (int i = 0; i < 24; i++) {
@@ -135,15 +141,10 @@ public final class Effects {
         hitMarker = 6;
         Vec3 c = target.position().add(0, target.getBbHeight() * 0.6, 0);
         ring(c, target.getBbWidth() + (style == Modules.CRIT ? 0.8f : 0.3f), style);
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        DustParticleOptions dust = new DustParticleOptions(style.argb(0) & 0xFFFFFF, 1.0f);
-        for (int i = 0; i < (int) style.get("count"); i++) {
-            level.addParticle(dust, c.x + r.nextGaussian() * 0.35, c.y + r.nextGaussian() * 0.35,
-                    c.z + r.nextGaussian() * 0.35, 0, 0, 0);
-            if (style == Modules.CRIT && i % 3 == 0) {
-                level.addParticle(ParticleTypes.CRIT, c.x, c.y, c.z,
-                        r.nextGaussian() * 0.4, r.nextDouble() * 0.4, r.nextGaussian() * 0.4);
-            }
+        boolean critical = style == Modules.CRIT;
+        Sparks.burst(c, style, (int) style.get("count"), critical ? 1.3f : 0.8f);
+        if (critical) {
+            Sparks.shockwave(target.position().add(0, 0.05, 0), Art.color(style, 0), 2);
         }
     }
 

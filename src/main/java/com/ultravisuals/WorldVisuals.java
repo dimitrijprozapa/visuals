@@ -14,15 +14,25 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** All world drawing goes through vanilla gizmos, so it works on OpenGL and Vulkan. */
 public final class WorldVisuals {
     static void render(Minecraft client) {
         if (client.player == null || client.level == null) return;
         float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 eye = client.player.getEyePosition(partial), view = client.player.getViewVector(partial);
+        var cameraType = client.options.getCameraType();
+        Art.camera = cameraType.isFirstPerson() ? eye : eye.add(view.scale(cameraType.isMirrored() ? 4 : -4));
         blockOutline(client);
         entities(client, partial);
         trail();
         rings(partial);
+        Sparks.render(partial);
+        if (!client.options.getCameraType().isFirstPerson() && !client.player.isInvisible()) {
+            if (Modules.AURA.enabled && Modules.AURA.pick("style") > 0) Cosmetics.aura(client.player, partial);
+        }
         Combat.world(client, partial);
         Finder.world(client, partial);
     }
@@ -37,7 +47,8 @@ public final class WorldVisuals {
         AABB box = shape.bounds().move(pos).inflate(0.003);
         int color = m.argb(0);
         int fill = ((int) m.get("fill") << 24) | (color & 0xFFFFFF);
-        Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, m.get("width"), fill));
+        Gizmos.cuboid(box, GizmoStyle.fill(fill));
+        Art.edges(m, box, 0.006f * m.get("width"), false, false);
     }
 
     private static void entities(Minecraft client, float partial) {
@@ -57,13 +68,13 @@ public final class WorldVisuals {
                 int fill = ((int) m.get("fill") << 24) | (c & 0xFFFFFF);
                 AABB shown = m.on("pulse")
                         ? box.inflate(0.05 + 0.05 * Math.sin(System.nanoTime() / 1.5e8)) : box;
-                top(Gizmos.cuboid(shown, GizmoStyle.strokeAndFill(c, m.get("width"), fill)), xray);
+                top(Gizmos.cuboid(shown, GizmoStyle.fill(fill)), xray);
+                Art.edges(m, shown, 0.01f * m.get("width"), xray, false);
             }
             if (Modules.OUTLINE.enabled) {
                 Module m = Modules.OUTLINE;
                 AABB outer = box.inflate(0.06);
-                if (m.on("glow")) corners(outer, Module.alpha(m.argb(0), 0.25f), m.get("width") * 3, xray);
-                corners(outer, m.argb(0), m.get("width"), xray);
+                Art.edges(m, outer, 0.01f * m.get("width"), xray, true);
             }
             if (Modules.HEALTH.enabled) {
                 float hp = Math.max(0, Math.min(1, e.getHealth() / e.getMaxHealth()));
@@ -88,9 +99,8 @@ public final class WorldVisuals {
                                 .withScale(Modules.NAMES.get("scale") * factor)), xray);
             }
             if (Modules.TRACERS.enabled) {
-                top(Gizmos.line(Modules.TRACERS.pick("from") == 1
-                                ? client.player.getPosition(partial) : tracerStart, box.getCenter(), Modules.TRACERS.argb(0),
-                        Modules.TRACERS.get("width")), xray);
+                Vec3 from = Modules.TRACERS.pick("from") == 1 ? client.player.getPosition(partial) : tracerStart;
+                Art.segment(Modules.TRACERS, from, box.getCenter(), 0.01f * Modules.TRACERS.get("width"), xray, 1);
             }
         }
     }
@@ -99,39 +109,30 @@ public final class WorldVisuals {
         if (xray) gizmo.setAlwaysOnTop();
     }
 
-    private static void corners(AABB b, int color, float width, boolean xray) {
-        double[] xs = {b.minX, b.maxX}, ys = {b.minY, b.maxY}, zs = {b.minZ, b.maxZ};
-        double lx = b.getXsize() * 0.28, ly = b.getYsize() * 0.2, lz = b.getZsize() * 0.28;
-        for (int i = 0; i < 2; i++) {
-            for (int j = 0; j < 2; j++) {
-                for (int k = 0; k < 2; k++) {
-                    Vec3 p = new Vec3(xs[i], ys[j], zs[k]);
-                    top(Gizmos.line(p, p.add(i == 0 ? lx : -lx, 0, 0), color, width), xray);
-                    top(Gizmos.line(p, p.add(0, j == 0 ? ly : -ly, 0), color, width), xray);
-                    top(Gizmos.line(p, p.add(0, 0, k == 0 ? lz : -lz), color, width), xray);
-                }
-            }
-        }
-    }
-
     private static void trail() {
-        int style = Modules.TRAIL.pick("style");
-        if (!Modules.TRAIL.enabled || style >= 2) return;
+        Module m = Modules.TRAIL;
+        int style = m.pick("style");
+        if (!m.enabled || style >= 2) return;
+        List<Vec3> run = new ArrayList<>();
         Vec3 previous = null;
         int i = 0, size = Effects.TRAIL.size();
         for (Vec3 p : Effects.TRAIL) {
-            if (previous != null && previous.distanceToSqr(p) < 16) { // skip teleports
-                float f = (float) i / size;
-                Gizmos.line(previous, p, Module.alpha(Modules.TRAIL.argb(f * 0.4f), f),
-                        Math.max(1f, Modules.TRAIL.get("width") * f));
-                if (style == 1) {
-                    Gizmos.line(previous.add(0, 1.2, 0), p.add(0, 1.2, 0),
-                            Module.alpha(Modules.TRAIL.argb(f * 0.4f + 0.5f), f),
-                            Math.max(1f, Modules.TRAIL.get("width") * f));
-                }
-            }
-            previous = p;
             i++;
+            if (previous != null && previous.distanceToSqr(p) >= 16) { // skip teleports
+                run.clear();
+            }
+            run.add(p);
+            previous = p;
+        }
+        if (run.size() < 2) return;
+        float radius = 0.014f * m.get("width");
+        run = Art.smooth(run, run.size() > 30 ? 2 : 3);
+        Art.stroke(m, run, radius, false, 0.05f, 1);
+        if (Modules.GFX.on("flashes")) Art.glow(run.get(run.size() - 1), radius * 4, Module.alpha(Art.color(m, 1), 0.7f));
+        if (style == 1) {
+            List<Vec3> upper = new ArrayList<>();
+            for (Vec3 p : run) upper.add(p.add(0, 1.2, 0));
+            Art.stroke(m, upper, radius, false, 0.05f, 1);
         }
     }
 
@@ -139,14 +140,7 @@ public final class WorldVisuals {
         for (Effects.Ring ring : Effects.RINGS) {
             float t = Math.min(1f, (ring.age + partial) / Effects.RING_LIFE);
             float radius = ring.radius * (1 - (1 - t) * (1 - t) * (1 - t));
-            int segments = 32;
-            Vec3 previous = ring.center.add(radius, 0, 0);
-            for (int i = 1; i <= segments; i++) {
-                double a = Math.PI * 2 * i / segments;
-                Vec3 next = ring.center.add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
-                Gizmos.line(previous, next, Module.alpha(ring.style.argb(i / 32f), 1 - t), 3);
-                previous = next;
-            }
+            Art.ring(ring.style, ring.center, radius, false, 1 - t);
         }
     }
 
