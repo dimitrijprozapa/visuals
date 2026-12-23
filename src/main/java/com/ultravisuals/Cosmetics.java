@@ -56,28 +56,28 @@ public final class Cosmetics {
         return out;
     }
 
-    /** One leaf-shaped feather: two shaded halves folded along the quill. */
+    /** One curved feather: two shaded halves, light at the root and deeper towards the tip. */
     private static void feather(Wing w, Module m, double bx, double by, double angle, double length,
-                                double width, double back, float t, float light) {
-        double dx = Math.cos(angle), dy = Math.sin(angle);
-        double[] along = {0, 0.3, 0.65, 0.88, 1}, half = {0.35, 0.95, 1, 0.62, 0};
-        int base = Art.mix(Art.color(m, t), 0xFFFFFFFF, light);
+                                double width, double back, int root, int tip) {
+        double[] half = {0.3, 0.7, 0.95, 1, 0.92, 0.75, 0.48, 0};
         Vec3 normal = w.normal();
         Vec3 spine = null, one = null, two = null;
-        for (int i = 0; i < along.length; i++) {
-            double x = bx + dx * length * along[i], y = by + dy * length * along[i];
+        for (int i = 0; i < half.length; i++) {
+            double t = i / (half.length - 1.0);
+            double bent = angle - 0.22 * t * t; // the tip droops a little
+            double x = bx + Math.cos(bent) * length * t, y = by + Math.sin(bent) * length * t;
             double h = width * half[i] / 2;
-            Vec3 s = w.at(x, y, back + 0.025);
+            double dx = Math.cos(bent), dy = Math.sin(bent);
+            Vec3 s = w.at(x, y, back + 0.022);
             Vec3 a = w.at(x - dy * h, y + dx * h, back);
             Vec3 b = w.at(x + dy * h, y - dx * h, back);
             if (spine != null) {
-                Art.quad(spine, s, a, one, Art.shade(base, normal.add(0, 0.5, 0).normalize()), false);
-                Art.quad(spine, two, b, s, Art.shade(base, normal.add(0, -0.5, 0).normalize()), false);
-                Art.line(spine, s, Art.mix(base, 0xFFFFFFFF, 0.6f), 1.2f, false);
-                if (m.on("edge")) {
-                    Art.line(one, a, Art.mix(base, 0xFFFFFFFF, 0.35f), 1, false);
-                    Art.line(two, b, Art.mix(base, 0xFF000000 | base, 0.5f), 1, false);
-                }
+                int base = Art.mix(root, tip, (float) (t * t));
+                Art.quad(spine, s, a, one, Art.shade(base, normal.add(0, 0.55, 0).normalize()), false);
+                Art.quad(spine, two, b, s, Art.shade(Art.mix(base, 0xFF202030, 0.12f),
+                        normal.add(0, -0.35, 0).normalize()), false);
+                Art.line(spine, s, Art.mix(base, 0xFFFFFFFF, 0.7f), 1.1f, false);
+                if (m.on("edge")) Art.line(one, a, Art.mix(base, 0xFFFFFFFF, 0.45f), 1, false);
             }
             spine = s;
             one = a;
@@ -87,52 +87,67 @@ public final class Cosmetics {
 
     private static void angel(Wing w, Module m) {
         int count = (int) m.get("feathers");
-        // Three layers: long flight feathers behind, shorter coverts on top.
-        for (int layer = 0; layer < 3; layer++) {
-            int n = Math.max(4, count - layer * 2);
-            double scale = layer == 0 ? 1 : layer == 1 ? 0.62 : 0.34;
+        boolean real = m.on("real");
+        float now = Art.time() * m.get("speed");
+        // Flight feathers, two rows of coverts and soft down on top.
+        double[] scales = {1, 0.68, 0.44, 0.24}, widths = {0.21, 0.18, 0.15, 0.12};
+        for (int layer = 0; layer < 4; layer++) {
+            int n = count + 3 - layer;
             for (int i = 0; i < n; i++) {
                 double f = (i + 0.5) / n, u = 1 - f;
                 double bx = 2 * u * f * 0.55 + f * f * 1.2;
                 double by = 2 * u * f * 0.75 + f * f * 0.5;
-                double angle = Math.toRadians(-105 + 100 * Math.pow(f, 1.6));
-                double length = (0.5 + 0.55 * Math.sin(f * 2.3)) * scale;
-                feather(w, m, bx, by, angle, length, 0.22 - layer * 0.03, 0.05 * layer + 0.004 * i,
-                        (float) f, layer * 0.3f);
+                double sway = Math.sin(now * 2.4 - f * 3 + layer) * 0.025;
+                double angle = Math.toRadians(-108 + 108 * Math.pow(f, 1.7)) + sway;
+                double length = (0.5 + 0.62 * Math.sin(f * 2.25)) * scales[layer];
+                int color = real ? 0xFFF3F1EC : Art.color(m, (float) f);
+                int root = Art.mix(color, 0xFFFFFFFF, 0.15f + layer * 0.2f);
+                int tip = real ? 0xFFB9C2D8 : Art.mix(color, 0xFF101028, 0.3f);
+                feather(w, m, bx, by, angle, length, widths[layer], 0.045 * layer + 0.003 * i, root, tip);
             }
         }
-        Art.tube(curve(w, 0, 0, 0.55, 0.75, 1.2, 0.5), 0.06f * w.size(), 0.015f * w.size(), m, 1, 1, Art.sides(), false);
+        Art.tube(curve(w, 0, 0, 0.55, 0.78, 1.2, 0.5), 0.065f * w.size(), 0.014f * w.size(), m, 1, 1, Art.sides(), false);
+        Art.glow(w.at(0.6, 0.15, 0.1), 0.45f * w.size(), real ? 0x40FFF6E0 : Module.alpha(Art.color(m, 0.5f), 0.25f));
     }
 
     private static void demon(Wing w, Module m) {
-        double[] elbow = {0.55, 0.55};
-        double[][] tips = {{1.55, 0.75}, {1.45, 0.05}, {1.05, -0.45}, {0.55, -0.65}, {0.08, -0.35}};
+        double[] elbow = {0.55, 0.6};
+        double[][] tips = {{1.65, 0.85}, {1.55, 0.1}, {1.15, -0.45}, {0.62, -0.7}, {0.08, -0.38}};
+        boolean real = m.on("real");
         Vec3 normal = w.normal();
+        Vec3 hub = w.at(elbow[0], elbow[1], 0.01);
         for (int i = 0; i + 1 < tips.length; i++) {
             double[] a = tips[i], b = tips[i + 1];
             Vec3 previous = w.at(a[0], a[1], 0.01);
-            for (int k = 1; k <= 6; k++) {
-                double f = k / 6.0, sag = Math.sin(f * Math.PI) * 0.28;
-                // The trailing edge is scalloped: it sags towards the elbow.
+            for (int k = 1; k <= 8; k++) {
+                double f = k / 8.0, sag = Math.sin(f * Math.PI) * 0.3;
                 double x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
                 Vec3 next = w.at(x + (elbow[0] - x) * sag, y + (elbow[1] - y) * sag, 0.01);
-                Vec3 hub = w.at(elbow[0], elbow[1], 0.01);
-                Vec3 mid1 = hub.add(previous.subtract(hub).scale(0.55));
-                Vec3 mid2 = hub.add(next.subtract(hub).scale(0.55));
-                float t = (float) ((i + f) / tips.length);
-                Art.quad(hub, mid1, mid2, hub, Module.alpha(Art.shade(Art.mix(Art.color(m, t), 0xFF000000, 0.55f), normal), 0.95f), false);
-                Art.quad(mid1, previous, next, mid2, Module.alpha(Art.shade(Art.color(m, t), normal), 0.8f), false);
-                if (m.on("edge")) Art.line(previous, next, Art.mix(Art.color(m, t), 0xFFFFFFFF, 0.45f), 2, false);
+                int color = real ? 0xFF8E1F2C : Art.color(m, (float) ((i + f) / tips.length));
+                // Three bands of skin: thick and dark near the joint, thinner at the edge.
+                double[] at = {0, 0.4, 0.72, 1};
+                float[] dark = {0.72f, 0.45f, 0.15f};
+                float[] alpha = {0.98f, 0.9f, 0.76f};
+                for (int band = 0; band < 3; band++) {
+                    Art.quad(hub.add(previous.subtract(hub).scale(at[band])),
+                            hub.add(previous.subtract(hub).scale(at[band + 1])),
+                            hub.add(next.subtract(hub).scale(at[band + 1])),
+                            hub.add(next.subtract(hub).scale(at[band])),
+                            Module.alpha(Art.shade(Art.mix(color, 0xFF07040A, dark[band]), normal), alpha[band]), false);
+                }
+                if (k == 4) Art.line(hub, next, Art.mix(color, 0xFF07040A, 0.6f), 1.5f, false); // vein
+                if (m.on("edge")) Art.line(previous, next, Art.mix(color, 0xFFFFB0A0, 0.4f), 2, false);
                 previous = next;
             }
         }
-        float r = 0.065f * w.size();
-        Art.tube(curve(w, 0, 0, 0.2, 0.45, elbow[0], elbow[1]), r, r * 0.8f, m, 1, 1, Art.sides(), false);
+        float r = 0.07f * w.size();
+        Art.tube(curve(w, 0, 0, 0.18, 0.5, elbow[0], elbow[1]), r, r * 0.75f, m, 1, 1, Art.sides(), false);
         for (double[] tip : tips) {
-            Art.tube(curve(w, elbow[0], elbow[1], (elbow[0] + tip[0]) / 2, (elbow[1] + tip[1]) / 2 + 0.14,
-                    tip[0], tip[1]), r * 0.7f, 0.004f, m, 1, 1, Art.sides(), false);
+            Art.tube(curve(w, elbow[0], elbow[1], (elbow[0] + tip[0]) / 2, (elbow[1] + tip[1]) / 2 + 0.17,
+                    tip[0], tip[1]), r * 0.65f, 0.003f, m, 1, 1, Art.sides(), false);
+            Art.crystal(w.at(tip[0], tip[1], 0), 0.014f * w.size(), 0.045f * w.size(), 0, 0xFFE8DCC8, false);
         }
-        Art.crystal(w.at(elbow[0], elbow[1] + 0.12, 0), 0.04f * w.size(), 0.13f * w.size(), 0, 0xFFF4EEE0, false);
+        Art.crystal(w.at(elbow[0], elbow[1] + 0.13, 0), 0.04f * w.size(), 0.15f * w.size(), 0, 0xFFE8DCC8, false);
     }
 
     private static void butterfly(Wing w, Module m) {
@@ -204,29 +219,66 @@ public final class Cosmetics {
         float radius = m.get("size"), height = m.get("height"), turn = Art.time() * m.get("spin");
         Vec3 base = player.getPosition(partial).add(0, player.getBbHeight() + 0.05, 0);
         int style = m.pick("style"), n = Art.ringSegments();
-        if (style == 1) { // halo
-            Art.ring(m, base.add(0, height, 0), radius * 0.7, false, 1);
-            return;
-        }
-        if (style == 2) { // crown of gems
-            Art.ring(m, base, radius * 0.6, false, 1);
-            for (int i = 0; i < 7; i++) {
-                double a = turn + Math.PI * 2 * i / 7;
-                Art.crystal(base.add(Math.cos(a) * radius * 0.6, height * 0.45, Math.sin(a) * radius * 0.6),
-                        0.05f, height * 0.45f, a, Art.color(m, i / 7f), false);
+        if (style == 1) { // halo: a floating torus with a soft light
+            Vec3 center = base.add(0, height + Math.sin(Art.time() * 2) * 0.03, 0);
+            List<Vec3> loop = new ArrayList<>();
+            for (int i = 0; i <= n; i++) {
+                double a = turn + Math.PI * 2 * i / n;
+                loop.add(center.add(Math.cos(a) * radius * 0.7, 0, Math.sin(a) * radius * 0.7));
+            }
+            Art.tube(loop, 0.035f, 0.035f, m, 1, 1, Art.sides(), false);
+            for (int i = 0; i < n; i += 4) {
+                Art.glow(loop.get(i), 0.1f, Module.alpha(Art.color(m, (float) i / n), 0.45f));
             }
             return;
         }
-        Vec3 tip = base.add(0, height, 0);
-        for (int i = 0; i < n; i++) {
-            double a = turn + Math.PI * 2 * i / n, b = turn + Math.PI * 2 * (i + 1) / n;
-            Vec3 p = base.add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
-            Vec3 q = base.add(Math.cos(b) * radius, 0, Math.sin(b) * radius);
-            Vec3 normal = new Vec3(Math.cos((a + b) / 2) * height, radius, Math.sin((a + b) / 2) * height).normalize();
-            Art.quad(p, q, tip, tip, Module.alpha(Art.shade(Art.color(m, (float) i / n), normal), 0.85f), false);
+        if (style == 2) {
+            crown(m, base, radius, height, turn);
+            return;
         }
-        Art.ring(m, base, radius, false, 1);
-        Art.crystal(tip.add(0, 0.05, 0), 0.04f, 0.07f, turn * 2, Art.mix(Art.color(m, 0), 0xFFFFFFFF, 0.5f), false);
+        // Cone hat: a curved profile from a wide brim up to the tip, with a band.
+        double[][] profile = {{1.18, -0.04}, {0.92, 0.1}, {0.6, 0.36}, {0.3, 0.66}, {0, 1}};
+        for (int ring = 0; ring + 1 < profile.length; ring++) {
+            double r0 = profile[ring][0] * radius, h0 = profile[ring][1] * height;
+            double r1 = profile[ring + 1][0] * radius, h1 = profile[ring + 1][1] * height;
+            for (int i = 0; i < n; i++) {
+                double a = turn + Math.PI * 2 * i / n, b = turn + Math.PI * 2 * (i + 1) / n;
+                Vec3 normal = new Vec3(Math.cos((a + b) / 2) * (h1 - h0), r0 - r1,
+                        Math.sin((a + b) / 2) * (h1 - h0)).normalize();
+                int color = Art.shade(Art.color(m, (float) i / n), normal);
+                if (ring == 1) color = Art.mix(color, 0xFF100C18, 0.55f); // band
+                Art.quad(base.add(Math.cos(a) * r0, h0, Math.sin(a) * r0),
+                        base.add(Math.cos(b) * r0, h0, Math.sin(b) * r0),
+                        base.add(Math.cos(b) * r1, h1, Math.sin(b) * r1),
+                        base.add(Math.cos(a) * r1, h1, Math.sin(a) * r1), color, false);
+            }
+        }
+        Art.ring(m, base.add(0, -0.04 * height, 0), radius * 1.18, false, 1);
+        Art.glow(base.add(0, height + 0.05, 0), 0.12f, Module.alpha(Art.color(m, 0), 0.8f));
+        Art.crystal(base.add(0, height + 0.05, 0), 0.04f, 0.07f, turn * 2,
+                Art.mix(Art.color(m, 0), 0xFFFFFFFF, 0.5f), false);
+    }
+
+    /** A golden crown: a solid band, eight points and a gem on each of them. */
+    private static void crown(Module m, Vec3 base, float radius, float height, float turn) {
+        int parts = 48;
+        double r = radius * 0.6;
+        for (int i = 0; i < parts; i++) {
+            double a = turn + Math.PI * 2 * i / parts, b = turn + Math.PI * 2 * (i + 1) / parts;
+            // Six parts make one point.
+            double ha = height * (0.3 + 0.5 * Math.abs(i % 6 - 3) / 3.0);
+            double hb = height * (0.3 + 0.5 * Math.abs((i + 1) % 6 - 3) / 3.0);
+            Vec3 normal = new Vec3(Math.cos((a + b) / 2), 0.25, Math.sin((a + b) / 2)).normalize();
+            Vec3 p = base.add(Math.cos(a) * r, 0, Math.sin(a) * r), q = base.add(Math.cos(b) * r, 0, Math.sin(b) * r);
+            Vec3 pt = p.add(0, ha, 0), qt = q.add(0, hb, 0);
+            Art.quad(p, q, qt, pt, Art.shade(0xFFFFC53A, normal), false);
+            Art.line(pt, qt, 0xFFFFF0B0, 1.5f, false);
+            Art.line(p, q, 0xFFFFE080, 2.5f, false);
+            if (i % 6 == 0) {
+                Art.crystal(pt.add(0, 0.03, 0), 0.028f, 0.04f, turn, Art.color(m, i / (float) parts), false);
+                Art.glow(pt.add(0, 0.03, 0), 0.07f, Module.alpha(Art.color(m, i / (float) parts), 0.6f));
+            }
+        }
     }
 
     /** Aura variants drawn as geometry; the particle variant lives in Extras. */

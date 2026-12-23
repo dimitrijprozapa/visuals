@@ -42,8 +42,6 @@ public final class Hud {
                 g.fill(cx - i, cy + i, cx - i + thick, cy + i + thick, c);
                 g.fill(cx + i, cy + i, cx + i + thick, cy + i + thick, c);
             }
-            String label = kind == 2 ? "КРИТ!" : kind == 1 ? "Удар" : "Слабкий";
-            g.centeredText(client.font, label, cx, cy - 26, c);
         }
         if (Modules.INFO.enabled) {
             String text = String.format("UltraVisuals  |  %d FPS  |  %d %d %d", client.getFps(),

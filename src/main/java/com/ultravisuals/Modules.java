@@ -62,6 +62,7 @@ public final class Modules {
     public static final Module ZOOM = add(new Module("zoom", "Зум (клавіша Z)", "Світ", true)
             .slider("fov", "Кут огляду при зумі", 30, 60, 30)
             .slider("smooth", "Різкість анімації", 3, 20, 8));
+    public static final Module FREELOOK = add(new Module("freelook", "Freelook (клавіша V)", "Світ", true));
     public static final Module TINT = add(new Module("tint", "Кольоровий фільтр", "Світ", false)
             .color(80, 60, 200).slider("strength", "Сила", 5, 90, 30));
 
@@ -109,6 +110,7 @@ public final class Modules {
             .slider("flap", "Сила змаху", 0, 0.8f, 0.3f).slider("spread", "Кут назад", -10, 70, 22)
             .slider("height", "Вище / нижче", -0.4f, 0.4f, 0).slider("back", "Відступ від спини", 0.1f, 0.6f, 0.22f)
             .slider("feathers", "Кількість пер", 6, 16, 11).flag("edge", "Світлі краї", true)
+            .flag("real", "Реалістичні кольори", true)
             .flag("grad", "Градієнт 2 кольорів", true).slider("spin", "Швидкість градієнта", 0, 3, 1)
             .slider("r2", "Колір 2: червоний", 0, 255, 190).slider("g2", "Колір 2: зелений", 0, 255, 90)
             .slider("b2", "Колір 2: синій", 0, 255, 255));
@@ -148,8 +150,14 @@ public final class Modules {
             .flag("server", "На сервері (лише моби)", false).flag("ground", "Бити і без стрибка", false)
             .flag("friend", "Друзі (твій світ по LAN)", false));
 
+    public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (одиночна)", PREMIUM, false)
+            .slider("delay", "Затримка (тіки)", 1, 40, 6)
+            .slider("health", "Коли HP ≤ (20 = завжди)", 1, 20, 20)
+            .flag("replace", "Замінювати предмет", false)
+            .flag("hotbar", "Брати з хотбару", true));
+
     public static final Module GFX = add(new Module("gfx", "Якість 3D-графіки", "Графіка", true)
-            .slider("sides", "Граней у трубках", 3, 10, 6).slider("segments", "Гладкість кіл", 16, 72, 40)
+            .slider("sides", "Граней у трубках", 3, 10, 8).slider("segments", "Гладкість кіл", 16, 72, 56)
             .slider("shade", "Сила затінення", 0, 1, 0.7f)
             .flag("sparks", "Іскри з фізикою", true).flag("smoke", "Дим і пил", true)
             .flag("flashes", "Спалахи світла", true).slider("amount", "Кількість частинок", 0.2f, 2.5f, 1));

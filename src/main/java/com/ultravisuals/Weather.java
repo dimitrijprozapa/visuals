@@ -132,14 +132,16 @@ public final class Weather {
         }
     }
 
-    /** A pixel picture standing in the world, with its own thickness so it looks solid while turning. */
-    private static void sprite(String[] art, Vec3 c, Vec3 right, float size, int main, float fade) {
+    /** A flat pixel picture that always faces the camera; spinning only narrows it a little. */
+    private static void sprite(String[] art, Vec3 c, Vec3 turned, float size, int main, float fade) {
         int rows = art.length, cols = art[0].length();
         double pixel = size * 2.0 / rows;
-        Vec3 depth = new Vec3(-right.z, 0, right.x).scale(pixel * 0.5);
-        for (int face = -1; face <= 1; face += 2) {
-            Vec3 origin = c.add(depth.scale(face));
-            for (int y = 0; y < rows; y++) {
+        Vec3 view = Art.camera.subtract(c);
+        Vec3 flat = new Vec3(view.z, 0, -view.x);
+        if (flat.lengthSqr() < 1e-6) return;
+        double narrow = Modules.SNOW.get("spin") > 0 ? 0.6 + 0.4 * Math.abs(turned.x) : 1;
+        Vec3 right = flat.normalize().scale(narrow);
+        for (int y = 0; y < rows; y++) {
                 for (int x = 0; x < cols; ) {
                     char ch = art[y].charAt(x);
                     int end = x + 1;
@@ -154,15 +156,14 @@ public final class Weather {
                             default -> main;
                         };
                         double top = (rows / 2.0 - y) * pixel;
-                        Vec3 a = origin.add(right.scale((x - cols / 2.0) * pixel));
-                        Vec3 b = origin.add(right.scale((end - cols / 2.0) * pixel));
+                        Vec3 a = c.add(right.scale((x - cols / 2.0) * pixel));
+                        Vec3 b = c.add(right.scale((end - cols / 2.0) * pixel));
                         Art.quad(a.add(0, top, 0), b.add(0, top, 0), b.add(0, top - pixel, 0),
                                 a.add(0, top - pixel, 0), Module.alpha(color, fade), false);
                     }
                     x = end;
                 }
             }
-        }
     }
 
     private Weather() {

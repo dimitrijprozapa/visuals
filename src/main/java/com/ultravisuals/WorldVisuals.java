@@ -25,6 +25,9 @@ public final class WorldVisuals {
         Vec3 eye = client.player.getEyePosition(partial), view = client.player.getViewVector(partial);
         var cameraType = client.options.getCameraType();
         Art.camera = cameraType.isFirstPerson() ? eye : eye.add(view.scale(cameraType.isMirrored() ? 4 : -4));
+        if (Freelook.active) {
+            Art.camera = eye.add(Vec3.directionFromRotation(Freelook.pitch, Freelook.yaw).scale(-4));
+        }
         blockOutline(client);
         entities(client, partial);
         trail();

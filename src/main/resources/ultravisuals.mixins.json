@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "ItemInHandRendererMixin",
-    "ParticleEngineMixin"
+    "ParticleEngineMixin",
+    "CameraMixin",
+    "EntityTurnMixin"
   ],
   "injectors": {
     "defaultRequire": 0

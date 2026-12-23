@@ -42,6 +42,8 @@ public final class UltraVisuals implements ClientModInitializer {
 
         KeyMapping zoom = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.ultravisuals.zoom", InputConstants.KEY_Z, category));
+        KeyMapping freelook = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.ultravisuals.freelook", InputConstants.KEY_V, category));
         ClientLifecycleEvents.CLIENT_STOPPING.register(Extras::restoreFov);
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, delta) -> {
             if (Modules.CROSSHAIR.enabled) Extras.crosshair(g);
@@ -78,11 +80,13 @@ public final class UltraVisuals implements ClientModInitializer {
                 if (client.gui.screen() == null) client.gui.setScreen(new MenuScreen());
             }
             moduleKeys(client);
+            Freelook.tick(client, freelook.isDown());
             Effects.tick(client);
             Extras.tick(client);
             Combat.tick(client);
             Finder.tick(client);
             AutoCrit.tick(client);
+            AutoTotem.tick(client);
             Sparks.tick(client.level, client.isPaused());
             Weather.tick(client.level, client.player, client.isPaused());
         });
