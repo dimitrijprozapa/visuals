@@ -36,6 +36,8 @@ public final class Effects {
     public static final ArrayDeque<Ring> RINGS = new ArrayDeque<>();
     public static float damageFlash;
     public static int hitMarker;
+    /** What the last hit was: 0 weak, 1 normal, 2 critical. */
+    public static int hitKind;
     private static ClientLevel lastLevel;
     private static boolean wasOnGround;
     private static int lastHurt;
@@ -133,13 +135,19 @@ public final class Effects {
         ClientLevel level = client.level;
         if (player == null || level == null || !(target instanceof LivingEntity)) return;
         // Visual estimate of a vanilla critical hit; the server stays authoritative.
-        boolean crit = player.getAttackStrengthScale(0.5f) > 0.9f && player.fallDistance > 0
+        boolean charged = player.getAttackStrengthScale(0.5f) > 0.9f;
+        boolean crit = charged && player.fallDistance > 0
                 && !player.onGround() && !player.onClimbable() && !player.isInWater()
                 && !player.isPassenger() && !player.isSprinting();
         Module style = crit && Modules.CRIT.enabled ? Modules.CRIT : Modules.HIT;
         if (!style.enabled) return;
-        hitMarker = 6;
+        hitKind = !charged ? 0 : crit ? 2 : 1;
+        hitMarker = hitKind == 2 ? 12 : 8;
         Vec3 c = target.position().add(0, target.getBbHeight() * 0.6, 0);
+        if (!charged) { // weak hit: only a small grey wave, no sparks
+            Sparks.shockwave(c, 0xB0808890, 0.5f);
+            return;
+        }
         ring(c, target.getBbWidth() + (style == Modules.CRIT ? 0.8f : 0.3f), style);
         boolean critical = style == Modules.CRIT;
         Sparks.burst(c, style, (int) style.get("count"), critical ? 1.3f : 0.8f);

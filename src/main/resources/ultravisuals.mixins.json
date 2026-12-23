@@ -3,7 +3,8 @@
   "package": "com.ultravisuals.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ItemInHandRendererMixin"
+    "ItemInHandRendererMixin",
+    "ParticleEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 0

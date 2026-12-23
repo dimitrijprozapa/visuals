@@ -9,6 +9,7 @@ import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 /** Decides which entities may be drawn and whether walls may be ignored. */
 public final class Targets {
@@ -18,17 +19,33 @@ public final class Targets {
         return server != null && !server.isPublished();
     }
 
-    /** Health from the game, or the number the server shows under a player's name. */
+    /**
+     * Health of a player as exactly as the client can know it. Servers that hide the real value
+     * from the game data usually print it under the name or in the Tab list.
+     */
     static float health(Minecraft client, LivingEntity e) {
-        if (Modules.HEALTH.pick("source") == 1 && e instanceof Player) {
-            Scoreboard board = client.level.getScoreboard();
-            Objective below = board.getDisplayObjective(DisplaySlot.BELOW_NAME);
-            if (below != null) {
-                ReadOnlyScoreInfo score = board.getPlayerScoreInfo(e, below);
-                if (score != null) return score.value();
-            }
+        int from = Modules.HEALTH.pick("from");
+        if (from != 1 && e instanceof Player) {
+            Float shown = shown(client, e, DisplaySlot.BELOW_NAME, from == 2);
+            if (shown == null && from == 0) shown = shown(client, e, DisplaySlot.LIST, false);
+            if (shown != null) return shown;
         }
         return e.getHealth();
+    }
+
+    private static Float shown(Minecraft client, LivingEntity e, DisplaySlot slot, boolean any) {
+        Scoreboard board = client.level.getScoreboard();
+        Objective objective = board.getDisplayObjective(slot);
+        if (objective == null || !(any || looksLikeHealth(objective))) return null;
+        ReadOnlyScoreInfo score = board.getPlayerScoreInfo(e, objective);
+        return score == null ? null : (float) score.value();
+    }
+
+    private static boolean looksLikeHealth(Objective objective) {
+        if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) return true;
+        String title = (objective.getName() + " " + objective.getDisplayName().getString())
+                .toLowerCase(java.util.Locale.ROOT);
+        return java.util.stream.Stream.of("❤", "♥", "health", "hp", "хп", "здоров").anyMatch(title::contains);
     }
 
     public static boolean visible(Minecraft client, LivingEntity e) {

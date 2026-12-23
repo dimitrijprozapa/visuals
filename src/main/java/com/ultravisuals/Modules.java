@@ -22,12 +22,11 @@ public final class Modules {
     public static final Module OUTLINE = add(new Module("outline", "Outline ESP (кутики)", PREMIUM, false)
             .color(120, 255, 180).slider("width", "Товщина", 1, 8, 2.5f).flag("glow", "Світіння", true).fx(0, 60, 160, 255));
     public static final Module HEALTH = add(new Module("health", "Здоров'я (сердечка)", "Сутності", true)
-            .slider("size", "Розмір сердечок", 0.5f, 2, 1).flag("auto", "Однакові здалеку", true)
             .flag("number", "Число HP", true)
-            .choice("when", "Показувати", "При наведенні", "Поруч", "Наведення + поруч", "Завжди")
+            .choice("show", "Показувати", "При наведенні", "Наведення + поруч")
             .slider("near", "Радіус \"поруч\"", 2, 32, 6)
             .slider("aim", "Дальність наведення", 3, 64, 32)
-            .choice("source", "Звідки HP", "Гра", "Сервер (під ніком)")
+            .choice("from", "Звідки HP", "Авто", "Гра", "Під ніком")
             .choice("style", "Вигляд", "Сердечка", "Смужка", "Ділянки", "Лише число")
             .choice("hpcolor", "Колір HP", "Червоний", "Рожевий", "Синій", "Зелений", "Фіолетовий", "За рівнем HP"));
     public static final Module NAMES = add(new Module("names", "Імена", "Сутності", true)
@@ -48,7 +47,6 @@ public final class Modules {
             .color(80, 220, 255).slider("size", "Радіус", 0.5f, 3, 1.4f).choice("style", "Варіант", "Кільце", "Подвійне", "Частинки").fx(2, 160, 90, 255));
 
     public static final Module INFO = add(new Module("info", "Інфопанель", "HUD", true));
-    public static final Module TARGET_HUD = add(new Module("target_hud", "Панель цілі", "HUD", true));
     public static final Module LIST = add(new Module("list", "Список функцій", "HUD", true));
     public static final Module THEME = add(new Module("theme", "Тема та RGB", "HUD", true)
             .color(125, 110, 255).slider("speed", "Швидкість RGB", 0.02f, 1.5f, 0.2f));

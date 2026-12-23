@@ -12,6 +12,10 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.world.entity.HumanoidArm;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -46,6 +50,12 @@ public final class UltraVisuals implements ClientModInitializer {
 
         // Double click near a hand while the chat is open starts the hand editor.
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof TitleScreen) {
+                Screens.getWidgets(screen).add(Button.builder(Component.literal("UltraVisuals"),
+                        button -> client.gui.setScreen(new MenuScreen(screen)))
+                        .bounds(6, 6, 90, 20).build());
+                return;
+            }
             if (!(screen instanceof ChatScreen)) return;
             long[] last = {0};
             ScreenMouseEvents.allowMouseClick(screen).register((current, event) -> {

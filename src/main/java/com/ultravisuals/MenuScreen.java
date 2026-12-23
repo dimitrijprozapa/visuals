@@ -26,6 +26,18 @@ public final class MenuScreen extends Screen {
     private Module.Setting dragging;
     private int left, top, listScroll, settingScroll;
 
+    private Screen parent; // the screen to return to, null in game
+
+    public MenuScreen(Screen parent) {
+        this();
+        this.parent = parent;
+    }
+
+    @Override
+    public void onClose() {
+        net.minecraft.client.Minecraft.getInstance().gui.setScreen(parent);
+    }
+
     public MenuScreen() {
         super(Component.literal("UltraVisuals"));
         // Every visit to the premium tab goes through its window again.
@@ -112,7 +124,12 @@ public final class MenuScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, width, height, Module.alpha(0x90000000, progress()));
+        // On the title screen there is no world behind the menu, so paint a solid backdrop.
+        if (Styles.background(g, width, height)) {
+            g.fill(0, 0, width, height, 0x40000000);
+            return;
+        }
+        g.fill(0, 0, width, height, parent != null ? 0xFF0B0B12 : Module.alpha(0x90000000, progress()));
     }
 
     private float progress() {
@@ -129,7 +146,7 @@ public final class MenuScreen extends Screen {
         for (int i = 4; i > 0; i--) {
             Hud.round(g, left - i, top + H / 2 - half - i, W + i * 2, half * 2 + i * 2, Module.alpha(accent, 0.05f));
         }
-        Hud.round(g, left, top + H / 2 - half, W, half * 2, 0xF20E0E16);
+        Hud.round(g, left, top + H / 2 - half, W, half * 2, Styles.colors() != null ? 0xC80E0E16 : 0xF20E0E16);
         g.fillGradient(left + 2, top + H / 2 - half + 1, left + W - 2, top + H / 2 - half + 28,
                 Module.alpha(accent, 0.3f), accent & 0xFFFFFF);
         if (progress() < 1) return;
