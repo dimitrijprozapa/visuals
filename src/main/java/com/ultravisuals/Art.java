@@ -45,7 +45,9 @@ public final class Art {
     static int color(Module m, float t) {
         int a = m.argb(t * 0.35f);
         if (!m.settings.containsKey("grad") || !m.on("grad") || m.on("rgb")) return a;
-        int b = (a & 0xFF000000) | ((int) m.get("r2") << 16) | ((int) m.get("g2") << 8) | (int) m.get("b2");
+        int[] style = Styles.colors();
+        int b = (a & 0xFF000000) | (style != null ? style[1]
+                : ((int) m.get("r2") << 16) | ((int) m.get("g2") << 8) | (int) m.get("b2"));
         float phase = t + time() * 0.25f * m.get("spin");
         return mix(a, b, 0.5f - 0.5f * (float) Math.cos(phase * Math.PI * 2));
     }

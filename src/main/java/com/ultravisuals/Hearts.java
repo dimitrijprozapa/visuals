@@ -54,6 +54,46 @@ public final class Hearts {
         }
     }
 
+    private static final int[] COLORS = {RED, 0xFFFF5FB0, 0xFF3A8CFF, 0xFF35E06A, 0xFFB45CFF};
+
+    /** Main color picked in the health settings; the last variant goes from green to red. */
+    private static int main(float health, float max) {
+        int pick = Modules.HEALTH.pick("hpcolor");
+        if (pick < COLORS.length) return COLORS[pick];
+        float part = Math.max(0, Math.min(1, health / Math.max(1, max)));
+        return 0xFF000000 | java.awt.Color.HSBtoRGB(part / 3f, 0.85f, 1f);
+    }
+
+    static int style() {
+        return Modules.HEALTH.pick("style");
+    }
+
+    private static void rect(Vec3 c, Vec3 right, Vec3 up, double x0, double x1, double h, int color, boolean onTop) {
+        Art.quad(c.add(right.scale(x0)).add(up.scale(h)), c.add(right.scale(x1)).add(up.scale(h)),
+                c.add(right.scale(x1)).add(up.scale(-h)), c.add(right.scale(x0)).add(up.scale(-h)), color, onTop);
+    }
+
+    /** A health bar, solid or cut into ten pieces; absorption is a thin gold strip on top. */
+    private static void bar(Vec3 c, Vec3 view, Vec3 right, Vec3 up, float health, float max, float gold,
+                            float scale, boolean cut, boolean onTop) {
+        double half = 0.5 * scale, h = 0.055 * scale;
+        int color = main(health, max);
+        int parts = cut ? 10 : 1;
+        double width = half * 2 / parts, gap = cut ? 0.015 * scale : 0;
+        double filled = Math.max(0, Math.min(1, health / Math.max(1, max))) * parts;
+        for (int i = 0; i < parts; i++) {
+            double x = -half + i * width;
+            rect(c, right, up, x, x + width - gap, h, EMPTY, onTop);
+            double part = Math.min(1, filled - i);
+            if (part > 0) rect(c.add(view.scale(0.004)), right, up, x, x + (width - gap) * part, h, color, onTop);
+        }
+        if (gold > 0) {
+            double part = Math.min(1, gold / Math.max(1, max));
+            rect(c.add(up.scale(h * 1.7)).add(view.scale(0.004)), right, up,
+                    -half, -half + half * 2 * part, h * 0.4, GOLD, onTop);
+        }
+    }
+
     /** Rows of up to ten hearts above an entity, always facing the camera. */
     static void world(Vec3 at, float health, float max, float gold, float scale, boolean onTop) {
         Vec3 view = Art.camera.subtract(at);
@@ -63,6 +103,13 @@ public final class Hearts {
         right = right.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : right.normalize();
         Vec3 up = view.cross(right).normalize();
 
+        int style = style();
+        if (style == 3) return; // number only
+        if (style > 0) {
+            bar(at, view, right, up, health, max, gold, scale, style == 2, onTop);
+            return;
+        }
+        int color = main(health, max);
         int red = halves(health), yellow = halves(gold);
         int normal = Math.min(20, (halves(max) + 1) / 2); // very big health pools are capped
         int extra = Math.min(20, (yellow + 1) / 2);
@@ -75,7 +122,7 @@ public final class Hearts {
             Vec3 c = at.add(up.scale(row * step)).add(right.scale((i % 10 - (inRow - 1) / 2.0) * step));
             Vec3 front = c.add(view.scale(0.004));
             heart(c, right, up, size, EMPTY, false, onTop);
-            if (filled > 0) heart(front, right, up, size, golden ? GOLD : RED, filled == 1, onTop);
+            if (filled > 0) heart(front, right, up, size, golden ? GOLD : color, filled == 1, onTop);
             outline(front, right, up, size, onTop);
         }
     }
@@ -93,7 +140,7 @@ public final class Hearts {
                     if (PIXELS[row].charAt(col) != '#') continue;
                     boolean lit = filled >= 2 || (filled == 1 && col <= 3);
                     g.fill(hx + col, hy + row, hx + col + 1, hy + row + 1,
-                            lit ? golden ? GOLD : RED : 0xFF46202A);
+                            lit ? golden ? GOLD : main(health, max) : 0xFF46202A);
                 }
             }
         }

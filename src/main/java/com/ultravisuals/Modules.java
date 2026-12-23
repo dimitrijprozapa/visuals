@@ -8,7 +8,7 @@ public final class Modules {
     public static final String PREMIUM = "Преміум";
     /** Set once the promo code has been entered; saved in the config. */
     public static boolean premiumUnlocked;
-    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Преміум"};
+    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Преміум"};
 
     public static final Module BLOCK = add(new Module("block", "Підсвітка блока", "Світ", true)
             .color(90, 200, 255).slider("width", "Товщина", 1, 8, 2.5f).slider("fill", "Заливка", 0, 120, 35).fx(0, 190, 90, 255));
@@ -23,7 +23,13 @@ public final class Modules {
             .color(120, 255, 180).slider("width", "Товщина", 1, 8, 2.5f).flag("glow", "Світіння", true).fx(0, 60, 160, 255));
     public static final Module HEALTH = add(new Module("health", "Здоров'я (сердечка)", "Сутності", true)
             .slider("size", "Розмір сердечок", 0.5f, 2, 1).flag("auto", "Однакові здалеку", true)
-            .flag("number", "Число HP", true));
+            .flag("number", "Число HP", true)
+            .choice("when", "Показувати", "При наведенні", "Поруч", "Наведення + поруч", "Завжди")
+            .slider("near", "Радіус \"поруч\"", 2, 32, 6)
+            .slider("aim", "Дальність наведення", 3, 64, 32)
+            .choice("source", "Звідки HP", "Гра", "Сервер (під ніком)")
+            .choice("style", "Вигляд", "Сердечка", "Смужка", "Ділянки", "Лише число")
+            .choice("hpcolor", "Колір HP", "Червоний", "Рожевий", "Синій", "Зелений", "Фіолетовий", "За рівнем HP"));
     public static final Module NAMES = add(new Module("names", "Імена", "Сутності", true)
             .flag("distance", "Відстань", true).slider("scale", "Розмір", 0.2f, 1.5f, 0.5f)
             .flag("auto", "Однаковий здалеку", true).slider("boost", "Збільшення здалеку", 0, 1, 0.3f));
@@ -149,6 +155,10 @@ public final class Modules {
             .slider("shade", "Сила затінення", 0, 1, 0.7f)
             .flag("sparks", "Іскри з фізикою", true).flag("smoke", "Дим і пил", true)
             .flag("flashes", "Спалахи світла", true).slider("amount", "Кількість частинок", 0.2f, 2.5f, 1));
+
+    static {
+        Styles.register();
+    }
 
     public static boolean locked(Module m) {
         return !premiumUnlocked && m.category.equals(PREMIUM);

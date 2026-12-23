@@ -58,6 +58,8 @@ public final class WorldVisuals {
         Vec3 tracerStart = client.player.getEyePosition(partial).add(look.scale(0.7));
         Vec3 right = new Vec3(-look.z, 0, look.x).normalize();
 
+        LivingEntity aimed = Modules.HEALTH.enabled ? aimed(client, partial) : null;
+
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity e) || !Targets.visible(client, e)) continue;
             Vec3 at = e.getPosition(partial);
@@ -77,14 +79,15 @@ public final class WorldVisuals {
                 AABB outer = box.inflate(0.06);
                 Art.edges(m, outer, 0.01f * m.get("width"), xray, true);
             }
-            if (Modules.HEALTH.enabled) {
+            boolean showHp = showsHealth(client, e, aimed);
+            if (showHp) {
                 Module m = Modules.HEALTH;
-                float health = e.getHealth(), gold = e.getAbsorptionAmount();
+                float health = Targets.health(client, e), gold = e.getAbsorptionAmount();
                 float far = m.on("auto") ? Math.max(1, client.player.distanceTo(e) / 8) : 1;
                 float scale = m.get("size") * far;
                 Vec3 above = at.add(0, e.getBbHeight() + 0.22 + 0.04 * far, 0);
-                Hearts.world(above, health, e.getMaxHealth(), gold, scale, xray);
-                if (m.on("number")) {
+                Hearts.world(above, health, Math.max(health, e.getMaxHealth()), gold, scale, xray);
+                if (m.on("number") || Hearts.style() == 3) {
                     String hp = String.format("%.1f", health) + (gold > 0 ? String.format(" +%.1f", gold) : "");
                     top(Gizmos.billboardText(hp, above.subtract(0, 0.13 * scale, 0),
                             TextGizmo.Style.forColorAndCentered(gold > 0 ? 0xFFFFD040 : 0xFFFFFFFF)
@@ -101,7 +104,7 @@ public final class WorldVisuals {
                     factor = distance / 6 * (1 + Modules.NAMES.get("boost") * Math.min(1f, (distance - 6) / 40));
                 }
                 top(Gizmos.billboardText(text, at.add(0, e.getBbHeight() + 0.5 + (factor - 1) * 0.12
-                        + (Modules.HEALTH.enabled ? heartsLift(client, e) : 0), 0),
+                        + (showHp ? heartsLift(client, e) : 0), 0),
                         TextGizmo.Style.forColorAndCentered(0xFFFFFFFF)
                                 .withScale(Modules.NAMES.get("scale") * factor)), xray);
             }
@@ -112,10 +115,44 @@ public final class WorldVisuals {
         }
     }
 
+    /** The closest visible entity under the crosshair, at any distance up to the setting. */
+    private static LivingEntity aimed(Minecraft client, float partial) {
+        Vec3 from = client.player.getEyePosition(partial);
+        Vec3 to = from.add(client.player.getViewVector(partial).scale(Modules.HEALTH.get("aim")));
+        LivingEntity best = null;
+        double closest = Double.MAX_VALUE;
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof LivingEntity e) || !Targets.visible(client, e)
+                    || !client.player.hasLineOfSight(e)) continue;
+            AABB box = e.getBoundingBox().move(e.getPosition(partial).subtract(e.position())).inflate(0.15);
+            var hit = box.clip(from, to);
+            if (hit.isEmpty() && !box.contains(from)) continue;
+            double distance = hit.map(from::distanceToSqr).orElse(0.0);
+            if (distance < closest) {
+                closest = distance;
+                best = e;
+            }
+        }
+        return best;
+    }
+
+    private static boolean showsHealth(Minecraft client, LivingEntity e, LivingEntity aimed) {
+        Module m = Modules.HEALTH;
+        if (!m.enabled) return false;
+        boolean near = client.player.distanceTo(e) <= m.get("near");
+        return switch (m.pick("when")) {
+            case 0 -> e == aimed;
+            case 1 -> near;
+            case 2 -> near || e == aimed;
+            default -> true;
+        };
+    }
+
     /** Room taken by the heart rows, so that the name stays above them. */
     private static double heartsLift(Minecraft client, LivingEntity e) {
         Module m = Modules.HEALTH;
         float scale = m.get("size") * (m.on("auto") ? Math.max(1, client.player.distanceTo(e) / 8) : 1);
+        if (Hearts.style() > 0) return 0.14 * scale;
         int rows = Math.max(1, Hearts.hudHeight(e.getMaxHealth(), e.getAbsorptionAmount()) / 8);
         return 0.116 * scale * rows;
     }

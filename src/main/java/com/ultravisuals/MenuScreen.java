@@ -276,7 +276,7 @@ public final class MenuScreen extends Screen {
                     binding = null;
                     settingScroll = 0;
                     if (event.button() == 0 && mx >= left + 218) {
-                        m.enabled = !m.enabled;
+                        Styles.toggle(m);
                         Config.save();
                     }
                     return true;

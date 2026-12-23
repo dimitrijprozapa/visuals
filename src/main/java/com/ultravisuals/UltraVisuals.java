@@ -98,7 +98,7 @@ public final class UltraVisuals implements ClientModInitializer {
             if (!down) {
                 held.remove(m);
             } else if (held.add(m)) {
-                m.enabled = !m.enabled;
+                Styles.toggle(m);
                 Config.save();
             }
         }

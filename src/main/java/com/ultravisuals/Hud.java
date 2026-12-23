@@ -47,7 +47,7 @@ public final class Hud {
         if (Modules.LIST.enabled) {
             int y = 6, i = 0;
             for (Module m : Modules.ALL) {
-                if (!m.enabled || m == Modules.THEME || m == Modules.TARGETS || m == Modules.LIST || m == Modules.GFX) continue;
+                if (!m.enabled || m == Modules.THEME || m == Modules.TARGETS || m == Modules.LIST || m == Modules.GFX || m.category.equals(Styles.CATEGORY)) continue;
                 int c = Modules.THEME.argb(i++ * 0.03f) | 0xFF000000;
                 int x = w - client.font.width(m.name) - 10;
                 g.fill(x - 4, y, w, y + 11, 0x90101018);
@@ -60,9 +60,10 @@ public final class Hud {
                 && hit.getEntity() instanceof LivingEntity e && !e.isInvisible()) {
             int x = w / 2 + 16, y = h / 2 + 12;
             float gold = e.getAbsorptionAmount();
-            panel(g, x, y, 130, 22 + Hearts.hudHeight(e.getMaxHealth(), gold), accent);
+            float health = Targets.health(client, e), max = Math.max(health, e.getMaxHealth());
+            panel(g, x, y, 130, 22 + Hearts.hudHeight(max, gold), accent);
             g.text(client.font, client.font.plainSubstrByWidth(e.getName().getString(), 118), x + 6, y + 6, 0xFFFFFFFF);
-            Hearts.hud(g, x + 6, y + 18, e.getHealth(), e.getMaxHealth(), gold);
+            Hearts.hud(g, x + 6, y + 18, health, max, gold);
         }
     }
 
