@@ -65,8 +65,13 @@ public final class MenuScreen extends Screen {
         int accent = Modules.THEME.argb(0) | 0xFF000000;
         // Opening animation: the panel unfolds from its center line.
         int half = (int) (H / 2f * progress());
-        g.fill(left, top + H / 2 - half, left + W, top + H / 2 + half, 0xF20E0E16);
-        g.fill(left, top + H / 2 - half, left + W, top + H / 2 - half + 2, accent);
+        // Soft glow, rounded body and a gradient header line.
+        for (int i = 4; i > 0; i--) {
+            Hud.round(g, left - i, top + H / 2 - half - i, W + i * 2, half * 2 + i * 2, Module.alpha(accent, 0.05f));
+        }
+        Hud.round(g, left, top + H / 2 - half, W, half * 2, 0xF20E0E16);
+        g.fillGradient(left + 2, top + H / 2 - half + 1, left + W - 2, top + H / 2 - half + 28,
+                Module.alpha(accent, 0.3f), accent & 0xFFFFFF);
         if (progress() < 1) return;
 
         g.text(font, "UltraVisuals", left + 10, top + 12, accent);
@@ -74,7 +79,8 @@ public final class MenuScreen extends Screen {
         for (String c : Modules.CATEGORIES) {
             boolean active = c.equals(category) && query.isEmpty();
             boolean hover = in(mouseX, mouseY, left + 6, cy, 80, ROW);
-            if (active || hover) g.fill(left + 6, cy, left + 86, cy + ROW - 2, active ? 0xFF25253A : 0xFF191926);
+            if (active || hover) Hud.round(g, left + 6, cy, 80, ROW - 2, active ? 0xFF2A2A44 : 0xFF1C1C2C);
+            if (active) g.fill(left + 6, cy + 3, left + 8, cy + ROW - 5, accent);
             g.text(font, c, left + 12, cy + 5, active ? accent : 0xFFB0B0C0);
             cy += ROW;
         }
@@ -82,12 +88,13 @@ public final class MenuScreen extends Screen {
         g.enableScissor(left + 92, top + 30, left + 250, top + H - 6);
         int y = top + 32 - listScroll;
         for (Module m : shown()) {
-            g.fill(left + 94, y, left + 248, y + ROW - 2, m == selected ? 0xFF25253A : 0xFF161622);
+            Hud.round(g, left + 94, y, 154, ROW - 2, m == selected ? 0xFF2C2C48
+                    : in(mouseX, mouseY, left + 94, y, 154, ROW) ? 0xFF20202F : 0xFF161622);
             g.text(font, font.plainSubstrByWidth(m.name, 122), left + 98, y + 5, 0xFFE8E8F0);
             float k = knobs.getOrDefault(m, m.enabled ? 1f : 0f);
             k += ((m.enabled ? 1f : 0f) - k) * Math.min(1f, delta * 0.45f);
             knobs.put(m, k);
-            g.fill(left + 224, y + 4, left + 244, y + 13, m.enabled ? accent : 0xFF3A3A4A);
+            Hud.round(g, left + 224, y + 4, 20, 9, m.enabled ? accent : 0xFF3A3A4A);
             int kx = left + 225 + (int) (11 * k);
             g.fill(kx, y + 5, kx + 7, y + 12, 0xFFFFFFFF);
             y += ROW;

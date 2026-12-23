@@ -15,6 +15,8 @@ public final class Hud {
         int w = g.guiWidth(), h = g.guiHeight();
         int accent = Modules.THEME.argb(0) | 0xFF000000;
 
+        Extras.tint(g);
+        Extras.hud(client, g, accent);
         if (Modules.DAMAGE.enabled && Effects.damageFlash > 0.02f) {
             int edge = Module.alpha(Modules.DAMAGE.argb(0), Effects.damageFlash * 0.7f);
             int clear = edge & 0xFFFFFF;
@@ -64,6 +66,16 @@ public final class Hud {
             g.fill(x + 6, y + 19, x + 124, y + 23, 0xFF2A2A36);
             g.fill(x + 6, y + 19, x + 6 + (int) (118 * healthAnim), y + 23, accent);
         }
+    }
+
+    /** Rectangle with softened 2px corners. */
+    static void round(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+        if (h < 4 || w < 4) return;
+        g.fill(x + 2, y, x + w - 2, y + 1, color);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
+        g.fill(x, y + 2, x + w, y + h - 2, color);
+        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
+        g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
     }
 
     static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int accent) {

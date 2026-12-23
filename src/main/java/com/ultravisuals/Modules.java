@@ -41,6 +41,19 @@ public final class Modules {
     public static final Module THEME = add(new Module("theme", "Тема та RGB", "HUD", true)
             .color(125, 110, 255).slider("speed", "Швидкість RGB", 0.02f, 1.5f, 0.2f));
 
+    public static final Module KEYS = add(new Module("keys", "Клавіші та CPS", "HUD", true));
+    public static final Module ARMOR = add(new Module("armor", "Броня та предмет", "HUD", true));
+    public static final Module CROSSHAIR = add(new Module("crosshair", "Свій приціл", "HUD", false)
+            .color(0, 255, 200).slider("size", "Довжина", 2, 12, 5).slider("gap", "Відступ", 0, 8, 2)
+            .flag("dot", "Крапка", true));
+    public static final Module AURA = add(new Module("aura", "Аура (вигляд 3-ї особи)", "Ефекти", false)
+            .color(170, 90, 255).slider("radius", "Радіус", 0.5f, 2, 0.9f));
+    public static final Module BRIGHT = add(new Module("bright", "Яскравість (одиночна гра)", "Світ", false));
+    public static final Module ZOOM = add(new Module("zoom", "Зум (клавіша Z)", "Світ", true)
+            .slider("fov", "Кут огляду при зумі", 30, 60, 30));
+    public static final Module TINT = add(new Module("tint", "Кольоровий фільтр", "Світ", false)
+            .color(80, 60, 200).slider("strength", "Сила", 5, 90, 30));
+
     private static Module add(Module m) {
         ALL.add(m);
         return m;
