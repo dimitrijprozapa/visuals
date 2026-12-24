@@ -28,7 +28,7 @@ public final class AutoTotem {
         float health = player.getHealth() + player.getAbsorptionAmount();
         float triggerHealth = module.get("health");
         // A separate recovery point avoids rapidly swapping around the trigger.
-        float recoveryHealth = Math.min(20.0f, triggerHealth + 4.0f);
+        float recoveryHealth = Math.min(20.0f, Math.max(triggerHealth + 2.0f, module.get("restore_health")));
 
         if (holdingEmergencyTotem) {
             if (player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)

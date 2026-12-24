@@ -176,6 +176,7 @@ public final class Modules {
     public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (мультиплеєр)", PREMIUM, false)
             .slider("delay", "Затримка (тіки)", 1, 40, 6)
             .slider("health", "Коли HP ≤", 1, 20, 6)
+            .slider("restore_health", "Повернути предмет при HP ≥", 5, 20, 10)
             .flag("replace", "Замінювати предмет у лівій руці", true));
 
     public static final Module GFX = add(new Module("gfx", "Якість 3D-графіки", "Графіка", true)
