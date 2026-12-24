@@ -2,7 +2,7 @@ package com.ultravisuals;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -28,8 +28,8 @@ public final class AutoTotem {
         for (int slot = 9; slot <= 44; slot++) {
             ItemStack stack = player.inventoryMenu.getSlot(slot).getItem();
             if (!stack.is(Items.TOTEM_OF_UNDYING)) continue;
-            client.gameMode.handleInventoryMouseClick(
-                    player.inventoryMenu.containerId, slot, 40, ClickType.SWAP, player);
+            client.gameMode.handleContainerInput(
+                    player.inventoryMenu.containerId, slot, 40, ContainerInput.SWAP, player);
             return;
         }
     }
