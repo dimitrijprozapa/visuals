@@ -9,7 +9,8 @@ import net.minecraft.world.phys.Vec3;
 /** Remembers the predicted impact point of an enemy pearl and assists the player's next pearl throw. */
 public final class TargetPearl {
     private static Vec3 targetPoint;
-    private static long lastSeenTick;\n    private static boolean autoThrown;
+    private static long lastSeenTick;
+    private static boolean autoThrown;
 
     public static void tick(Minecraft client) {
         Module module = Modules.TARGET_PEARL;
