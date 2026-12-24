@@ -163,11 +163,16 @@ public final class Modules {
     public static final Module AUTO_CRIT = add(new Module("auto_crit", "Авто-крит", PREMIUM, false)
             .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом"));
 
-    public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (одиночна)", PREMIUM, false)
+    public static final Module AIM_ASSIST = add(new Module("aim_assist", "Аім асист", PREMIUM, false)
+            .slider("range", "Дальність", 2, 6, 4.5f)
+            .slider("cone", "Кут наведення", 3, 35, 18)
+            .slider("strength", "Сила допомоги (%)", 5, 35, 15)
+            .flag("players", "Гравці", true).flag("mobs", "Моби", false));
+
+    public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (мультиплеєр)", PREMIUM, false)
             .slider("delay", "Затримка (тіки)", 1, 40, 6)
-            .slider("health", "Коли HP ≤ (20 = завжди)", 1, 20, 20)
-            .flag("replace", "Замінювати предмет", false)
-            .flag("hotbar", "Брати з хотбару", true));
+            .slider("health", "Коли HP ≤", 1, 20, 6)
+            .flag("replace", "Замінювати предмет у лівій руці", false));
 
     public static final Module GFX = add(new Module("gfx", "Якість 3D-графіки", "Графіка", true)
             .slider("sides", "Граней у трубках", 3, 10, 8).slider("segments", "Гладкість кіл", 16, 72, 56)

@@ -111,6 +111,7 @@ public final class UltraVisuals implements ClientModInitializer {
             Combat.tick(client);
             Finder.tick(client);
             AutoCrit.tick(client);
+            AimAssist.tick(client);
             AutoTotem.tick(client);
             TotemSkin.tick(client);
             Sparks.tick(client.level, client.isPaused());
