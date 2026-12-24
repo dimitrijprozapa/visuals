@@ -161,10 +161,7 @@ public final class Modules {
             .slider("speed", "Швидкість", 1, 15, 5));
 
     public static final Module AUTO_CRIT = add(new Module("auto_crit", "Авто-крит", PREMIUM, false)
-            .slider("charge", "Заряд удару (%)", 91, 100, 95).flag("hostile", "Тільки ворожі моби", true)
-            .flag("weapon", "Тільки меч або сокира", true).flag("unsprint", "Скидати спринт", true)
-            .flag("server", "На сервері", false).flag("players", "Гравці на сервері", false)
-            .flag("ground", "Бити і без стрибка", false).flag("friend", "Друзі (твій світ по LAN)", false));
+            .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом"));
 
     public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (одиночна)", PREMIUM, false)
             .slider("delay", "Затримка (тіки)", 1, 40, 6)

@@ -2,73 +2,41 @@ package com.ultravisuals;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
-/** Hits the mob under the crosshair at the moment a jump can land a critical hit.
- * Server mode can target mobs; an explicit player toggle allows normal client attacks on server players. Server validation remains authoritative. */
+/** Simple AutoCrit target modes. Friend-list players are always excluded. */
 public final class AutoCrit {
     private static int calmTicks;
 
     static void tick(Minecraft client) {
-        Module m = Modules.AUTO_CRIT;
+        Module module = Modules.AUTO_CRIT;
         LocalPlayer player = client.player;
-        if (!m.enabled || player == null || client.level == null || client.gameMode == null
-                || client.isPaused() || client.gui.screen() != null) {
-            return;
-        }
-        boolean server = !Targets.throughWalls(client);
-        // The friend prank: players only in a world hosted by this game (opened to LAN).
-        boolean friends = m.on("friend") && client.getSingleplayerServer() != null;
-        boolean serverPlayers = server && m.on("server") && m.on("players");
-        if (server && !m.on("server") && !friends) {
-            return;
-        }
-        calmTicks = player.isSprinting() ? 0 : calmTicks + 1;
+        if (!module.enabled || player == null || client.level == null || client.gameMode == null
+                || client.isPaused() || client.gui.screen() != null) return;
 
-        // Only what the crosshair is already on, so reach and aim stay vanilla.
-        if (!(client.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)
-                || !target.isAlive()) {
-            return;
-        }
-        if (target instanceof Player) {
-            // Uses ordinary client attack packets and normal crosshair reach; the server remains authoritative.
-            if (!friends && !serverPlayers) return;
-        } else if (!(target instanceof Mob mob) || (server && !m.on("server"))
-                || (m.on("hostile") && !(target instanceof Enemy))
-                // On a server, leave other people's pets and name-tagged mobs alone.
-                || (server && (mob.hasCustomName() && !(target instanceof Enemy)
-                        || target instanceof TamableAnimal pet && pet.isTame()))) {
-            return;
-        }
-        ItemStack held = player.getMainHandItem();
-        if (m.on("weapon") && !held.is(ItemTags.SWORDS) && !held.is(ItemTags.AXES)) return;
+        calmTicks = player.isSprinting() ? 0 : calmTicks + 1;
+        if (!(client.hitResult instanceof EntityHitResult hit)
+                || !(hit.getEntity() instanceof LivingEntity target) || !target.isAlive()) return;
+
+        // Mode 0: mobs only. Mode 1: any living entity under the crosshair.
+        if (module.pick("targets") == 0 && !(target instanceof Mob)) return;
+        // The same nickname list that paints friends green is used as a permanent protection.
+        if (target instanceof Player other && AutoTpa.isFriend(other.getName().getString())) return;
+        if (target == player || player.isSpectator() || player.isUsingItem()) return;
 
         boolean falling = player.fallDistance > 0 && !player.onGround() && !player.onClimbable()
-                && !player.isInWater() && !player.isPassenger() && !player.isUsingItem() && !player.isSpectator();
-        boolean standing = m.on("ground") && player.onGround() && !player.isUsingItem() && !player.isSpectator();
-        if ((!falling && !standing) || player.getAttackStrengthScale(0.5f) < m.get("charge") / 100f) return;
+                && !player.isInWater() && !player.isPassenger();
+        if (!falling || player.getAttackStrengthScale(0.5f) < 0.95f) return;
+        if (player.isSprinting() || calmTicks < 2) return;
 
-        if (falling && player.isSprinting()) {
-            // A sprinting hit is never critical: stop first, strike once the game has registered it.
-            if (m.on("unsprint")) {
-                client.options.keySprint.setDown(false);
-                player.setSprinting(false);
-            }
-            return;
-        }
-        if (falling && calmTicks < 2) return;
+        // Ordinary crosshair attack; server reach and hit validation remain in control.
         client.gameMode.attack(player, target);
         player.swing(InteractionHand.MAIN_HAND);
     }
 
-    private AutoCrit() {
-    }
+    private AutoCrit() {}
 }
