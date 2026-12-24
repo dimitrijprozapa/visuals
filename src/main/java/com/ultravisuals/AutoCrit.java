@@ -30,7 +30,10 @@ public final class AutoCrit {
 
         boolean falling = player.fallDistance > 0 && !player.onGround() && !player.onClimbable()
                 && !player.isInWater() && !player.isPassenger();
-        if (!falling || player.getAttackStrengthScale(0.5f) < 0.95f) return;
+        // Option 0: critical hits only. Option 1: critical hits when possible,
+        // otherwise perform a regular fully charged hit.
+        if (module.pick("attack_mode") == 0 && !falling) return;
+        if (player.getAttackStrengthScale(0.5f) < 0.95f) return;
         if (player.isSprinting() || calmTicks < 2) return;
 
         // Ordinary crosshair attack; server reach and hit validation remain in control.

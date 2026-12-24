@@ -160,8 +160,9 @@ public final class Modules {
     public static final Module FREECAM = add(new Module("freecam", "Freecam, клавіша B (мультиплеєр)", PREMIUM, false)
             .slider("speed", "Швидкість", 1, 15, 5));
 
-    public static final Module AUTO_CRIT = add(new Module("auto_crit", "Авто-крит", PREMIUM, false)
-            .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом"));
+    public static final Module AUTO_CRIT = add(new Module("auto_crit", "Тригербот (крит + звичайний удар)", PREMIUM, false)
+            .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом")
+            .choice("attack_mode", "Тип удару", "Тільки крит", "Крит + звичайний"));
 
     public static final Module AIM_ASSIST = add(new Module("aim_assist", "Аім асист", PREMIUM, false)
             .slider("range", "Дальність", 2, 6, 4.5f)
@@ -176,7 +177,6 @@ public final class Modules {
     public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (мультиплеєр)", PREMIUM, false)
             .slider("delay", "Затримка (тіки)", 1, 40, 6)
             .slider("health", "Коли HP ≤", 1, 20, 6)
-            .slider("restore_health", "Повернути предмет при HP ≥", 5, 20, 10)
             .flag("replace", "Замінювати предмет у лівій руці", true));
 
     public static final Module GFX = add(new Module("gfx", "Якість 3D-графіки", "Графіка", true)
