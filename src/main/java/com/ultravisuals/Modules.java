@@ -169,10 +169,14 @@ public final class Modules {
             .slider("strength", "Сила допомоги (%)", 5, 35, 15)
             .flag("players", "Гравці", true).flag("mobs", "Моби", false));
 
+    public static final Module TARGET_PEARL = add(new Module("target_pearl", "Target Pearl", PREMIUM, false)
+            .flag("players", "Відстежувати перли гравців", true)
+            .slider("memory", "Час збереження цілі (тіки)", 20, 200, 100));
+
     public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (мультиплеєр)", PREMIUM, false)
             .slider("delay", "Затримка (тіки)", 1, 40, 6)
             .slider("health", "Коли HP ≤", 1, 20, 6)
-            .flag("replace", "Замінювати предмет у лівій руці", false));
+            .flag("replace", "Замінювати предмет у лівій руці", true));
 
     public static final Module GFX = add(new Module("gfx", "Якість 3D-графіки", "Графіка", true)
             .slider("sides", "Граней у трубках", 3, 10, 8).slider("segments", "Гладкість кіл", 16, 72, 56)
