@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "ultravisuals",
+  "id": "autotp",
   "version": "${version}",
-  "name": "UltraVisuals",
-  "description": "Client-side visual effects, overlays and HUD.",
+  "name": "AutoTP",
+  "description": "Accepts teleport requests from your friends.",
   "environment": "client",
-  "mixins": ["ultravisuals.mixins.json"],
-  "entrypoints": { "client": ["com.ultravisuals.UltraVisuals"] },
+  "entrypoints": { "client": ["com.autotp.AutoTpMod"] },
   "depends": { "fabricloader": ">=0.19.0", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
 }

@@ -2,8 +2,8 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 version = project.mod_version
-group = 'com.ultravisuals'
-base { archivesName = 'ultravisuals' }
+group = 'com.autotp'
+base { archivesName = 'autotp' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -22,8 +22,3 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// The anime totem must live only in the optional resource pack. A leftover copy from an old
-// version would replace the totem inside the mod itself, so it never goes into the jar.
-processResources {
-    exclude 'assets/minecraft/textures/item/totem_of_undying.png'
-}
