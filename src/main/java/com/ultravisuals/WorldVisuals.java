@@ -8,6 +8,7 @@ import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -30,6 +31,7 @@ public final class WorldVisuals {
         }
         blockOutline(client);
         entities(client, partial);
+        friends(client, partial);
         trail(client, partial);
         rings(partial);
         Sparks.render(partial);
@@ -68,7 +70,8 @@ public final class WorldVisuals {
             Vec3 at = e.getPosition(partial);
             AABB box = e.getBoundingBox().move(at.subtract(e.position()));
 
-            if (Modules.BOX.enabled) {
+            boolean friend = isFriend(e);
+            if (!friend && Modules.BOX.enabled) {
                 Module m = Modules.BOX;
                 int c = m.argb(0);
                 int fill = ((int) m.get("fill") << 24) | (c & 0xFFFFFF);
@@ -77,7 +80,7 @@ public final class WorldVisuals {
                 top(Gizmos.cuboid(shown, GizmoStyle.fill(fill)), xray);
                 Art.edges(m, shown, 0.01f * m.get("width"), xray, false);
             }
-            if (Modules.OUTLINE.enabled) {
+            if (!friend && Modules.OUTLINE.enabled) {
                 Module m = Modules.OUTLINE;
                 AABB outer = box.inflate(0.06);
                 Art.edges(m, outer, 0.01f * m.get("width"), xray, true);
@@ -92,13 +95,30 @@ public final class WorldVisuals {
                     factor = distance / 6 * (1 + Modules.NAMES.get("boost") * Math.min(1f, (distance - 6) / 40));
                 }
                 top(Gizmos.billboardText(text, at.add(0, e.getBbHeight() + 0.5 + (factor - 1) * 0.12, 0),
-                        TextGizmo.Style.forColorAndCentered(0xFFFFFFFF)
+                        TextGizmo.Style.forColorAndCentered(friend ? FRIEND : 0xFFFFFFFF)
                                 .withScale(Modules.NAMES.get("scale") * factor)), xray);
             }
             if (Modules.TRACERS.enabled) {
                 Vec3 from = Modules.TRACERS.pick("from") == 1 ? client.player.getPosition(partial) : tracerStart;
                 Art.segment(Modules.TRACERS, from, box.getCenter(), 0.01f * Modules.TRACERS.get("width"), xray, 1);
             }
+        }
+    }
+
+    private static final int FRIEND = 0xFF40FF60;
+
+    private static boolean isFriend(Entity e) {
+        return e instanceof Player p && AutoTpa.isFriend(p.getName().getString());
+    }
+
+    /** A green box around friends from the auto-accept list; never drawn through walls on servers. */
+    private static void friends(Minecraft client, float partial) {
+        boolean xray = Targets.throughWalls(client);
+        for (Entity e : client.level.entitiesForRendering()) {
+            if (e == client.player || !isFriend(e) || !e.isAlive() || e.isSpectator()) continue;
+            if (!xray && (e.isInvisible() || e.isDiscrete() || !client.player.hasLineOfSight(e))) continue;
+            AABB box = e.getBoundingBox().move(e.getPosition(partial).subtract(e.position())).inflate(0.05);
+            top(Gizmos.cuboid(box, GizmoStyle.stroke(FRIEND, 2.5f)), xray);
         }
     }
 

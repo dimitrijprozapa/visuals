@@ -18,6 +18,13 @@ public final class AutoTpa {
             "teleport|телепорт|/tpaccept|/tpyes|/tpac\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Map<String, Long> LAST = new HashMap<>();
 
+    static boolean isFriend(String name) {
+        for (String nick : friends.split("[,;\\s]+")) {
+            if (nick.equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
     /** A message from the server (not signed player chat). */
     static void message(String raw) {
         if (!enabled || friends.isBlank()) return;
