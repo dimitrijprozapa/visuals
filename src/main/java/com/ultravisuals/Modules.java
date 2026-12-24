@@ -17,6 +17,8 @@ public final class Modules {
 
     public static final Module TARGETS = add(new Module("targets", "Фільтр цілей", "Сутності", true)
             .flag("players", "Гравці", true).flag("mobs", "Моби", true).slider("range", "Дальність", 8, 128, 48));
+    /** Not a switch: a click on it opens the quick commands tab. */
+    public static final Module COMMANDS = add(new Module("commands", "Швидкі команди", PREMIUM, false));
     public static final Module BOX = add(new Module("box", "Box ESP", PREMIUM, false)
             .color(255, 80, 120).slider("width", "Товщина", 1, 8, 2).slider("fill", "Заливка", 0, 120, 25).flag("pulse", "Пульсація", false).fx(0, 120, 80, 255));
     public static final Module OUTLINE = add(new Module("outline", "Outline ESP (кутики)", PREMIUM, false)
@@ -65,8 +67,8 @@ public final class Modules {
             .color(170, 90, 255).slider("radius", "Радіус", 0.5f, 2, 0.9f).slider("count", "Кількість", 1, 8, 3).slider("speed", "Швидкість", 0.2f, 3, 1).choice("style", "Варіант", "Частинки", "Кристали", "Кільця-орбіти").fx(0, 60, 220, 255));
     public static final Module BRIGHT = add(new Module("bright", "Яскравість (одиночна гра)", PREMIUM, false));
     public static final Module ZOOM = add(new Module("zoom", "Зум (клавіша Z)", "Світ", true)
-            .slider("fov", "Кут огляду при зумі", 30, 60, 30)
-            .slider("smooth", "Різкість анімації", 3, 20, 8));
+            .slider("level", "Наближення (разів)", 2, 30, 8)
+            .slider("smooth", "Швидкість анімації", 4, 25, 10));
     public static final Module FREELOOK = add(new Module("freelook", "Freelook (клавіша V)", "Світ", true));
     public static final Module TINT = add(new Module("tint", "Кольоровий фільтр", "Світ", false)
             .color(80, 60, 200).slider("strength", "Сила", 5, 90, 30));
@@ -149,11 +151,20 @@ public final class Modules {
             .choice("style", "Варіант", "Дихання", "Обертання предмета")
             .slider("speed", "Швидкість", 0.2f, 3, 1));
 
+    public static final Module ENEMY_ARMOR = add(new Module("enemy_armor", "Броня противника", PREMIUM, false));
+    public static final Module ENEMY_TOTEMS = add(new Module("enemy_totems", "Тотеми противника", PREMIUM, false));
+
+    public static final Module WEB = add(new Module("web", "Швидше в павутині (LAN)", PREMIUM, false)
+            .slider("speed", "Швидкість, %", 25, 70, 45));
+
+    public static final Module FREECAM = add(new Module("freecam", "Freecam, клавіша B (мультиплеєр)", PREMIUM, false)
+            .slider("speed", "Швидкість", 1, 15, 5));
+
     public static final Module AUTO_CRIT = add(new Module("auto_crit", "Авто-крит", PREMIUM, false)
             .slider("charge", "Заряд удару (%)", 91, 100, 95).flag("hostile", "Тільки ворожі моби", true)
             .flag("weapon", "Тільки меч або сокира", true).flag("unsprint", "Скидати спринт", true)
-            .flag("server", "На сервері (лише моби)", false).flag("ground", "Бити і без стрибка", false)
-            .flag("friend", "Друзі (твій світ по LAN)", false));
+            .flag("server", "На сервері", false).flag("players", "Гравці на сервері", false)
+            .flag("ground", "Бити і без стрибка", false).flag("friend", "Друзі (твій світ по LAN)", false));
 
     public static final Module AUTO_TOTEM = add(new Module("auto_totem", "Авто-тотем (одиночна)", PREMIUM, false)
             .slider("delay", "Затримка (тіки)", 1, 40, 6)

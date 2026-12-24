@@ -29,6 +29,7 @@ public final class WorldVisuals {
         if (Freelook.active) {
             Art.camera = eye.add(Vec3.directionFromRotation(Freelook.pitch, Freelook.yaw).scale(-4));
         }
+        if (Freecam.active) Art.camera = Freecam.position(partial);
         blockOutline(client);
         entities(client, partial);
         friends(client, partial);

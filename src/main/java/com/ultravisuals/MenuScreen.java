@@ -179,6 +179,11 @@ public final class MenuScreen extends Screen {
             float k = knobs.getOrDefault(m, m.enabled ? 1f : 0f);
             k += ((m.enabled ? 1f : 0f) - k) * Math.min(1f, delta * 0.45f);
             knobs.put(m, k);
+            if (m == Modules.COMMANDS) { // opens its own tab, so an arrow instead of a switch
+                g.text(font, ">", left + 234, y + 5, accent);
+                y += ROW;
+                continue;
+            }
             Hud.round(g, left + 224, y + 4, 20, 9, m.enabled ? accent : 0xFF3A3A4A);
             int kx = left + 225 + (int) (11 * k);
             g.fill(kx, y + 5, kx + 7, y + 12, 0xFFFFFFFF);
@@ -297,6 +302,10 @@ public final class MenuScreen extends Screen {
             int y = top + 32 - listScroll;
             for (Module m : shown()) {
                 if (in(mx, my, left + 94, y, 154, ROW)) {
+                    if (m == Modules.COMMANDS) {
+                        net.minecraft.client.Minecraft.getInstance().gui.setScreen(new CommandScreen(this));
+                        return true;
+                    }
                     selected = m;
                     binding = null;
                     settingScroll = 0;

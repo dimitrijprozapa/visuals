@@ -15,8 +15,7 @@ public final class Extras {
     private static final ArrayDeque<Long> LEFT = new ArrayDeque<>(), RIGHT = new ArrayDeque<>();
     private static boolean leftDown, rightDown;
     private static MobEffectInstance nightVision;
-    private static int normalFov = -1;
-    private static float currentFov;
+    private static float zoomLog, zoomVelocity;
     private static long lastFrame;
     private static float angle;
 
@@ -58,26 +57,21 @@ public final class Extras {
         float seconds = Math.min(0.1f, (now - lastFrame) / 1.0e9f);
         lastFrame = now;
         boolean active = held && Modules.ZOOM.enabled && client.player != null && client.gui.screen() == null;
-        if (!active && normalFov < 0) return;
-        if (normalFov < 0) {
-            normalFov = client.options.fov().get();
-            currentFov = normalFov;
-        }
-        float target = active ? Math.min(normalFov, Modules.ZOOM.get("fov")) : normalFov;
-        // Frame-rate independent easing.
-        currentFov += (target - currentFov) * (1 - (float) Math.exp(-seconds * Modules.ZOOM.get("smooth")));
-        if (!active && Math.abs(target - currentFov) < 0.6f) {
-            restoreFov(client);
-        } else {
-            client.options.fov().set(Math.round(currentFov));
-        }
+        // Eased on a logarithm, so every step looks equally fast from 1x up to 30x.
+        float target = active ? (float) Math.log(Modules.ZOOM.get("level")) : 0;
+        // Critically damped spring: soft start and soft stop, the same at any frame rate.
+        float speed = Modules.ZOOM.get("smooth");
+        float decay = (float) Math.exp(-speed * seconds);
+        float offset = zoomLog - target;
+        float step = (zoomVelocity + speed * offset) * seconds;
+        zoomVelocity = (zoomVelocity - speed * step) * decay;
+        zoomLog = Math.max(0, target + (offset + step) * decay);
+        if (!active && zoomLog < 0.001f) zoomLog = zoomVelocity = 0;
     }
 
-    static void restoreFov(Minecraft client) {
-        if (normalFov >= 0) {
-            client.options.fov().set(normalFov);
-            normalFov = -1;
-        }
+    /** Current magnification, 1 when not zooming. */
+    public static float zoomLevel() {
+        return (float) Math.exp(zoomLog);
     }
 
     static void tint(GuiGraphicsExtractor g) {

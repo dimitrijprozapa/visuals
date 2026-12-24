@@ -46,6 +46,7 @@ public final class Hud {
         Combat.hud(client, g, accent);
         Finder.hud(client, g);
         NewHud.hud(client, g, accent);
+        EnemyInfo.hud(client, g, accent);
         if (Modules.DAMAGE.enabled && Effects.damageFlash > 0.02f) {
             int edge = Module.alpha(Modules.DAMAGE.argb(0), Effects.damageFlash * 0.7f);
             int clear = edge & 0xFFFFFF;

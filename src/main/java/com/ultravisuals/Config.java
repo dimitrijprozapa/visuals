@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class Config {
@@ -25,6 +26,7 @@ public final class Config {
         int language, tpaCommand;
         boolean autoTpa;
         String friends = "";
+        List<QuickCommands.Command> commands;
         Map<String, Entry> modules = new LinkedHashMap<>();
     }
 
@@ -54,6 +56,7 @@ public final class Config {
                 AutoTpa.command = Math.floorMod(data.tpaCommand, AutoTpa.COMMANDS.length);
                 AutoTpa.enabled = data.autoTpa;
                 AutoTpa.friends = data.friends == null ? "" : data.friends;
+                QuickCommands.restore(data.commands);
             }
             for (Module m : Modules.ALL) {
                 Entry e = data.modules.get(m.id);
@@ -91,6 +94,7 @@ public final class Config {
         data.tpaCommand = AutoTpa.command;
         data.autoTpa = AutoTpa.enabled;
         data.friends = AutoTpa.friends;
+        data.commands = QuickCommands.LIST;
         for (Module m : Modules.ALL) {
             Entry e = new Entry();
             e.enabled = m.enabled;

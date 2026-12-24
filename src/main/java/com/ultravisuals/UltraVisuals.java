@@ -2,7 +2,6 @@ package com.ultravisuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -46,6 +45,8 @@ public final class UltraVisuals implements ClientModInitializer {
         KeyMapping menu = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.ultravisuals.menu", InputConstants.KEY_RSHIFT, category));
 
+        KeyMapping freecam = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.ultravisuals.freecam", InputConstants.KEY_B, category));
         KeyMapping zoom = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.ultravisuals.zoom", InputConstants.KEY_Z, category));
         KeyMapping freelook = KeyMappingHelper.registerKeyMapping(
@@ -55,7 +56,6 @@ public final class UltraVisuals implements ClientModInitializer {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) AutoTpa.message(message.getString());
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(Extras::restoreFov);
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, delta) -> {
             if (Modules.CROSSHAIR.enabled) Extras.crosshair(g);
             else original.extractRenderState(g, delta);
@@ -101,7 +101,11 @@ public final class UltraVisuals implements ClientModInitializer {
                 if (client.gui.screen() == null) client.gui.setScreen(new MenuScreen());
             }
             moduleKeys(client);
-            Freelook.tick(client, freelook.isDown());
+            QuickCommands.tick(client);
+            Freelook.tick(client, freelook.isDown() && !Freecam.active);
+            boolean toggle = false;
+            while (freecam.consumeClick()) toggle = !toggle;
+            Freecam.tick(client, toggle);
             Effects.tick(client);
             Extras.tick(client);
             Combat.tick(client);

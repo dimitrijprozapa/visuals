@@ -6,7 +6,9 @@
     "ItemInHandRendererMixin",
     "ParticleEngineMixin",
     "CameraMixin",
-    "EntityTurnMixin"
+    "EntityTurnMixin",
+    "TotemPopMixin",
+    "CobwebMixin"
   ],
   "injectors": {
     "defaultRequire": 0

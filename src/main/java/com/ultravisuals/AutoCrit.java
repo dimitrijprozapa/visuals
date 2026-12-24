@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
 /** Hits the mob under the crosshair at the moment a jump can land a critical hit.
- * On servers it needs its own switch and only ever targets mobs. Players are hit only in a world this game hosts. */
+ * Server mode can target mobs; an explicit player toggle allows normal client attacks on server players. Server validation remains authoritative. */
 public final class AutoCrit {
     private static int calmTicks;
 
@@ -27,6 +27,7 @@ public final class AutoCrit {
         boolean server = !Targets.throughWalls(client);
         // The friend prank: players only in a world hosted by this game (opened to LAN).
         boolean friends = m.on("friend") && client.getSingleplayerServer() != null;
+        boolean serverPlayers = server && m.on("server") && m.on("players");
         if (server && !m.on("server") && !friends) {
             return;
         }
@@ -38,7 +39,8 @@ public final class AutoCrit {
             return;
         }
         if (target instanceof Player) {
-            if (!friends) return;
+            // Uses ordinary client attack packets and normal crosshair reach; the server remains authoritative.
+            if (!friends && !serverPlayers) return;
         } else if (!(target instanceof Mob mob) || (server && !m.on("server"))
                 || (m.on("hostile") && !(target instanceof Enemy))
                 // On a server, leave other people's pets and name-tagged mobs alone.
