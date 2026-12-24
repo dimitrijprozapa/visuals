@@ -135,9 +135,9 @@ public final class Extras {
             key(client, g, "A", x, y + 22, 20, o.keyLeft.isDown(), accent);
             key(client, g, "S", x + 22, y + 22, 20, o.keyDown.isDown(), accent);
             key(client, g, "D", x + 44, y + 22, 20, o.keyRight.isDown(), accent);
-            key(client, g, "ЛКМ " + LEFT.size(), x, y + 44, 31, l, accent);
-            key(client, g, "ПКМ " + RIGHT.size(), x + 33, y + 44, 31, r, accent);
-            key(client, g, "Пробіл", x, y + 66, 64, o.keyJump.isDown(), accent);
+            key(client, g, Lang.t("ЛКМ ") + LEFT.size(), x, y + 44, 31, l, accent);
+            key(client, g, Lang.t("ПКМ ") + RIGHT.size(), x + 33, y + 44, 31, r, accent);
+            key(client, g, Lang.t("Пробіл"), x, y + 66, 64, o.keyJump.isDown(), accent);
             HudEdit.end(g);
         }
         if (Modules.ARMOR.enabled) {

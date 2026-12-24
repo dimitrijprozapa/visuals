@@ -1,0 +1,378 @@
+Світ	World	Мир
+Сутності	Entities	Сущности
+Ефекти	Effects	Эффекты
+HUD	HUD	HUD
+Руки	Hands	Руки
+Графіка	Graphics	Графика
+Стилі	Styles	Стили
+Конфіги	Configs	Конфиги
+Преміум	Premium	Премиум
+Налаштування	Settings	Настройки
+Мова	Language	Язык
+Авто-прийняття тп	Auto TP accept	Авто-принятие тп
+увімкнено	on	включено
+вимкнено	off	выключено
+: увімкнено	: on	: включено
+: вимкнено	: off	: выключено
+Команда	Command	Команда
+Ніки друзів	Friend nicknames	Ники друзей
+Ніки друзів (через кому)	Friend nicknames (comma separated)	Ники друзей (через запятую)
+Назад	Back	Назад
+Підсвітка блока	Block highlight	Подсветка блока
+Блиск води та лави	Water and lava shine	Блеск воды и лавы
+Фільтр цілей	Target filter	Фильтр целей
+Outline ESP (кутики)	Outline ESP (corners)	Outline ESP (уголки)
+Здоров'я (сердечка)	Health (hearts)	Здоровье (сердечки)
+Імена	Names	Имена
+Лінії до сутностей	Lines to entities	Линии к сущностям
+Ефект удару	Hit effect	Эффект удара
+Аніме-тотем	Anime totem	Аниме-тотем
+Критичний удар	Critical hit	Критический удар
+Отримання шкоди	Taking damage	Получение урона
+Слід руху	Movement trail	След движения
+Кільце стрибка	Jump ring	Кольцо прыжка
+Інфопанель	Info panel	Инфопанель
+Список функцій	Feature list	Список функций
+Тема та RGB	Theme and RGB	Тема и RGB
+Клавіші та CPS	Keys and CPS	Клавиши и CPS
+Броня та предмет	Armor and item	Броня и предмет
+Свій приціл	Custom crosshair	Свой прицел
+Аура (вигляд 3-ї особи)	Aura (3rd person)	Аура (вид от 3-го лица)
+Яскравість (одиночна гра)	Brightness (singleplayer)	Яркость (одиночная игра)
+Зум (клавіша Z)	Zoom (Z key)	Зум (клавиша Z)
+Freelook (клавіша V)	Freelook (V key)	Freelook (клавиша V)
+Кольоровий фільтр	Color filter	Цветной фильтр
+Ефект вбивства	Kill effect	Эффект убийства
+Цифри шкоди	Damage numbers	Цифры урона
+Коло навколо цілі	Target circle	Круг вокруг цели
+Капелюх (вигляд 3-ї особи)	Hat (3rd person)	Шляпа (вид от 3-го лица)
+Лічильник вбивств	Kill counter	Счётчик убийств
+Швидкість і напрямок	Speed and direction	Скорость и направление
+Сповіщення	Notifications	Уведомления
+Пошук руд (одиночна)	Ore finder (singleplayer)	Поиск руд (одиночная)
+Пошук скринь (одиночна)	Chest finder (singleplayer)	Поиск сундуков (одиночная)
+Місця спавну (одиночна)	Spawn spots (singleplayer)	Места спавна (одиночная)
+Траєкторія (одиночна)	Trajectory (singleplayer)	Траектория (одиночная)
+Предмети на землі	Dropped items	Предметы на земле
+Крила (вигляд 3-ї особи)	Wings (3rd person)	Крылья (вид от 3-го лица)
+Об'єкти з неба	Falling objects	Объекты с неба
+Мітка смерті	Death marker	Метка смерти
+Головна рука	Main hand	Главная рука
+Друга рука (тотем)	Off hand (totem)	Вторая рука (тотем)
+Анімація удару	Swing animation	Анимация удара
+Анімація поїдання	Eating animation	Анимация еды
+Рух рук у спокої	Idle hand motion	Движение рук в покое
+Авто-крит	Auto crit	Авто-крит
+Авто-тотем (одиночна)	Auto totem (singleplayer)	Авто-тотем (одиночная)
+Якість 3D-графіки	3D quality	Качество 3D-графики
+Мітка удару	Hit marker	Метка удара
+Зілля та ефекти	Potions and effects	Зелья и эффекты
+Попередження	Warnings	Предупреждения
+Лічильник предметів	Item counter	Счётчик предметов
+Напрямок шкоди	Damage direction	Направление урона
+Сліди стріл і перлин	Arrow and pearl trails	Следы стрел и жемчуга
+Пил при приземленні	Landing dust	Пыль при приземлении
+Ефекти блоків	Block effects	Эффекты блоков
+Плащ (вигляд 3-ї особи)	Cape (3rd person)	Плащ (вид от 3-го лица)
+Північне сяйво	Aurora	Северное сияние
+Зоряне небо	Starry sky	Звёздное небо
+Падаючі зірки	Shooting stars	Падающие звёзды
+Світлячки	Fireflies	Светлячки
+Атмосфера екрана	Screen mood	Атмосфера экрана
+Авто-якість (FPS)	Auto quality (FPS)	Авто-качество (FPS)
+Фіолетово-синій	Purple-blue	Фиолетово-синий
+Аніме	Anime	Аниме
+Кривавий	Blood	Кровавый
+Крижаний	Ice	Ледяной
+Токсичний	Toxic	Токсичный
+Золотий	Gold	Золотой
+Сакура	Sakura	Сакура
+Океан	Ocean	Океан
+Фон меню	Menu background	Фон меню
+Фото 1	Photo 1	Фото 1
+Фото 2	Photo 2	Фото 2
+Об'єм / товщина	Volume / thickness	Объём / толщина
+Сяйво	Glow	Сияние
+Пульсація ліній	Line pulse	Пульсация линий
+Швидкість анімації	Animation speed	Скорость анимации
+Градієнт 2 кольорів	2-color gradient	Градиент 2 цветов
+Колір 2: червоний	Color 2: red	Цвет 2: красный
+Колір 2: зелений	Color 2: green	Цвет 2: зелёный
+Колір 2: синій	Color 2: blue	Цвет 2: синий
+RGB-перелив	RGB cycle	RGB-перелив
+Червоний	Red	Красный
+Зелений	Green	Зелёный
+Синій	Blue	Синий
+Непрозорість	Opacity	Непрозрачность
+Товщина	Width	Толщина
+Заливка	Fill	Заливка
+Щільність	Density	Плотность
+Гравці	Players	Игроки
+Моби	Mobs	Мобы
+Дальність	Range	Дальность
+Пульсація	Pulse	Пульсация
+Світіння	Glow	Свечение
+Число HP	HP number	Число HP
+Показувати	Show	Показывать
+При наведенні	On aim	При наведении
+Наведення + поруч	Aim + nearby	Наведение + рядом
+Радіус "поруч"	"Nearby" radius	Радиус "рядом"
+Дальність наведення	Aim range	Дальность наведения
+Звідки HP	HP source	Откуда HP
+Авто	Auto	Авто
+Гра	Game	Игра
+Під ніком	Below name	Под ником
+Вигляд	Look	Вид
+Сердечка	Hearts	Сердечки
+Смужка	Bar	Полоска
+Ділянки	Segments	Участки
+Лише число	Number only	Только число
+Колір HP	HP color	Цвет HP
+Рожевий	Pink	Розовый
+Фіолетовий	Purple	Фиолетовый
+За рівнем HP	By HP level	По уровню HP
+Відстань	Distance	Расстояние
+Розмір	Size	Размер
+Однаковий здалеку	Same size at distance	Одинаковый издалека
+Збільшення здалеку	Distance boost	Увеличение издалека
+Початок	Origin	Начало
+Від прицілу	From crosshair	От прицела
+Від ніг	From feet	От ног
+Частинки	Particles	Частицы
+Палітра	Palette	Палитра
+Дуга розрізу	Slash arc	Дуга разреза
+Зірочки	Stars	Звёздочки
+Довжина	Length	Длина
+Варіант	Style	Вариант
+Лінія	Line	Линия
+Подвійна	Double	Двойная
+Вогонь	Fire	Огонь
+Ноти	Notes	Ноты
+Радіус	Radius	Радиус
+Кільце	Ring	Кольцо
+Подвійне	Double	Двойное
+Пінг	Ping	Пинг
+Годинник	Clock	Часы
+Швидкість RGB	RGB speed	Скорость RGB
+Відступ	Gap	Отступ
+Крапка	Dot	Точка
+Форма	Shape	Форма
+Хрест	Cross	Крест
+Квадрат	Square	Квадрат
+Уголки	Corners	Уголки
+Т-подібний	T-shaped	Т-образный
+Кількість	Count	Количество
+Швидкість	Speed	Скорость
+Кристали	Crystals	Кристаллы
+Кільця-орбіти	Orbit rings	Кольца-орбиты
+Кут огляду при зумі	Zoom FOV	Угол обзора при зуме
+Різкість анімації	Animation sharpness	Резкость анимации
+Сила	Strength	Сила
+Вибух	Explosion	Взрыв
+Блискавка	Lightning	Молния
+Спіраль	Spiral	Спираль
+Душа	Soul	Душа
+Серця	Hearts	Сердца
+Феєрверк	Firework	Фейерверк
+Ударна хвиля	Shockwave	Ударная волна
+Випадковий	Random	Случайный
+Масштаб	Scale	Масштаб
+Тривалість (тіки)	Duration (ticks)	Длительность (тики)
+Звук	Sound	Звук
+Вимкнено	Off	Выключено
+Досвід	Experience	Опыт
+Рівень	Level up	Уровень
+Дзвін	Bell	Колокол
+Грім	Thunder	Гром
+Ковадло	Anvil	Наковальня
+Спалах екрана	Screen flash	Вспышка экрана
+Рахувати в	Count in	Считать в
+Сердечках	Hearts	Сердечках
+Хвиля	Wave	Волна
+Два кільця	Two rings	Два кольца
+Орбіта	Orbit	Орбита
+Висота	Height	Высота
+Конус	Cone	Конус
+Німб	Halo	Нимб
+Корона	Crown	Корона
+Алмази та уламки	Diamonds and debris	Алмазы и обломки
+Смарагди	Emeralds	Изумруды
+Золото	Gold	Золото
+Залізо	Iron	Железо
+Дальність (блоки)	Range (blocks)	Дальность (блоки)
+Макс. кількість	Max count	Макс. количество
+Скляний куб	Glass cube	Стеклянный куб
+Кутики	Corners	Уголки
+Кристал	Crystal	Кристалл
+Лише рамка	Frame only	Только рамка
+Назва і відстань	Name and distance	Название и расстояние
+Розмір тексту	Text size	Размер текста
+Маркер над далекими	Marker over far ones	Маркер над дальними
+Промінь угору	Beam upward	Луч вверх
+Лінія до скрині	Line to chest	Линия к сундуку
+Звичайні скрині	Chests	Обычные сундуки
+Скрині-пастки	Trapped chests	Сундуки-ловушки
+Ендер-скрині	Ender chests	Эндер-сундуки
+Бочки	Barrels	Бочки
+Шалкери	Shulkers	Шалкеры
+Різні кольори за типом	Color by type	Цвета по типу
+Ангел	Angel	Ангел
+Демон	Demon	Демон
+Метелик	Butterfly	Бабочка
+Енергія	Energy	Энергия
+Швидкість змаху	Flap speed	Скорость взмаха
+Сила змаху	Flap strength	Сила взмаха
+Кут назад	Back angle	Угол назад
+Вище / нижче	Higher / lower	Выше / ниже
+Відступ від спини	Distance from back	Отступ от спины
+Кількість пер	Feather count	Количество перьев
+Світлі краї	Light edges	Светлые края
+Реалістичні кольори	Realistic colors	Реалистичные цвета
+Швидкість градієнта	Gradient speed	Скорость градиента
+Тип	Type	Тип
+Радіус навколо	Radius around	Радиус вокруг
+Швидкість падіння	Fall speed	Скорость падения
+Погойдування	Sway	Покачивание
+Обертання	Rotation	Вращение
+Вліво / вправо	Left / right	Влево / вправо
+Вниз / вгору	Down / up	Вниз / вверх
+Ближче / далі	Closer / farther	Ближе / дальше
+Нахил X	Tilt X	Наклон X
+Поворот Y	Turn Y	Поворот Y
+Крен Z	Roll Z	Крен Z
+Плавна	Smooth	Плавная
+Як у 1.7	Like 1.7	Как в 1.7
+Випад	Thrust	Выпад
+Оберт	Spin	Оборот
+Без руху	No motion	Без движения
+Подвійний оберт	Double spin	Двойной оборот
+Широкий розмах	Wide sweep	Широкий размах
+Тривалість (мс)	Duration (ms)	Длительность (мс)
+М'яке опускання меча	Soft sword lowering	Мягкое опускание меча
+Коло	Circle	Круг
+Дихання	Breathing	Дыхание
+Обертання предмета	Item rotation	Вращение предмета
+Заряд удару (%)	Attack charge (%)	Заряд удара (%)
+Тільки ворожі моби	Hostile mobs only	Только враждебные мобы
+Тільки меч або сокира	Sword or axe only	Только меч или топор
+Скидати спринт	Reset sprint	Сбрасывать спринт
+На сервері (лише моби)	On servers (mobs only)	На сервере (только мобы)
+Бити і без стрибка	Hit without jumping	Бить и без прыжка
+Друзі (твій світ по LAN)	Friends (your LAN world)	Друзья (твой мир по LAN)
+Затримка (тіки)	Delay (ticks)	Задержка (тики)
+Коли HP ≤ (20 = завжди)=When HP ≤ (20 = always)	Когда HP ≤ (20 	 всегда)
+Замінювати предмет	Replace item	Заменять предмет
+Брати з хотбару	Take from hotbar	Брать из хотбара
+Граней у трубках	Tube sides	Граней в трубках
+Гладкість кіл	Circle smoothness	Гладкость кругов
+Сила затінення	Shading strength	Сила затенения
+Іскри з фізикою	Physics sparks	Искры с физикой
+Дим і пил	Smoke and dust	Дым и пыль
+Спалахи світла	Light flashes	Вспышки света
+Дим як у Minecraft	Minecraft-style smoke	Дым как в Minecraft
+Кількість частинок	Particle amount	Количество частиц
+Напис під прицілом	Text under crosshair	Надпись под прицелом
+HP для тривоги	Alarm HP	HP для тревоги
+Міцність, %	Durability, %	Прочность, %
+Уламки	Debris	Осколки
+Швидкість хвиль	Wave speed	Скорость волн
+Емблема	Emblem	Эмблема
+Яскравість	Brightness	Яркость
+Кількість зірок	Star count	Количество звёзд
+Чумацький Шлях	Milky Way	Млечный Путь
+Туманності	Nebulae	Туманности
+Великий місяць	Big moon	Большая луна
+Аніме на небі	Anime in the sky	Аниме на небе
+Якість фото	Photo quality	Качество фото
+Середня	Medium	Среднее
+Низька	Low	Низкое
+Висока	High	Высокое
+Максимальна	Maximum	Максимальное
+Настрій	Mood	Настроение
+Захід сонця	Sunset	Закат
+Ніч	Night	Ночь
+Світанок	Dawn	Рассвет
+Крижана	Icy	Ледяная
+Зловісна	Ominous	Зловещая
+Темні краї	Dark edges	Тёмные края
+Бажаний FPS	Target FPS	Желаемый FPS
+3D трубка	3D tube	3D трубка
+Неон	Neon	Неон
+Стіна світла	Light wall	Стена света
+Проста лінія	Simple line	Простая линия
+Неонова	Neon	Неоновая
+Вогняна	Fire	Огненная
+Веселка	Rainbow	Радуга
+Мої кольори	My colors	Мои цвета
+Сніжинки	Snowflakes	Снежинки
+Зірки	Stars	Звёзды
+Вогники	Lights	Огоньки
+Іскри	Sparks	Искры
+Алмази	Diamonds	Алмазы
+Мечі	Swords	Мечи
+Яблука	Apples	Яблоки
+Мікс	Mix	Микс
+Коли HP ≤ (20 = завжди)	When HP ≤ (20 = always)	Когда HP ≤ (20 = всегда)
+Пошук	Search	Поиск
+Пошук...	Search...	Поиск...
+Промокод	Promo code	Промокод
+Введіть промокод...	Enter promo code...	Введите промокод...
+★ Преміум ★	★ Premium ★	★ Премиум ★
+Невірний промокод	Wrong promo code	Неверный промокод
+Введіть промокод	Enter promo code	Введите промокод
+Активувати	Activate	Активировать
+Скасувати	Cancel	Отмена
+Оберіть функцію	Pick a feature	Выберите функцию
+Натисніть клавішу...	Press a key...	Нажмите клавишу...
+Клавіша:	Key:	Клавиша:
+немає	none	нет
+▲ Вгору	▲ Up	▲ Вверх
+▼ Вниз	▼ Down	▼ Вниз
+Мої конфіги	My configs	Мои конфиги
+Назва	Name	Название
+Придумайте назву...	Type a name...	Придумайте название...
+Спочатку напишіть назву	Type a name first	Сначала напишите название
+Такий уже є. Натисніть ще раз, щоб замінити	Exists. Click again to replace	Уже есть. Нажмите ещё раз для замены
+Збережено:	Saved:	Сохранено:
+Не вдалося зберегти	Could not save	Не удалось сохранить
+Зберегти	Save	Сохранить
+Поки що порожньо	Nothing here yet	Пока пусто
+Завантажити	Load	Загрузить
+Колесо: ще	Scroll: more	Колесо: ещё
+Видалено:	Deleted:	Удалено:
+Не вдалося видалити	Could not delete	Не удалось удалить
+Натисніть ще раз, щоб видалити	Click again to delete	Нажмите ещё раз для удаления
+Завантажено:	Loaded:	Загружено:
+Файл пошкоджений	File is damaged	Файл повреждён
+Напишіть назву конфігу	Type a config name	Напишите название конфига
+Немає такого конфігу або файл пошкоджений	No such config or file is damaged	Нет такого конфига или файл повреждён
+Конфігів ще немає	No configs yet	Конфигов ещё нет
+Конфіги:	Configs:	Конфиги:
+.cfg save | load | delete <назва>, .cfg list	.cfg save | load | delete <name>, .cfg list	.cfg save | load | delete <название>, .cfg list
+ТОТЕМ!	TOTEM!	ТОТЕМ!
+Вбито:	Killed:	Убит:
+%.1f б/с  |  %s	%.1f b/s  |  %s	%.1f б/с  |  %s
+Вбивств:	Kills:	Убийств:
+ЛКМ	LMB	ЛКМ
+ПКМ	RMB	ПКМ
+Пробіл	Space	Пробел
+Пастка	Trap	Ловушка
+Скриня	Chest	Сундук
+Ендер-скриня	Ender chest	Эндер-сундук
+Бочка	Barrel	Бочка
+Шалкер	Shulker	Шалкер
+%s %.0fм	%s %.0fm	%s %.0fм
+Місце смерті: %d %d %d (%.0f м)	Death spot: %d %d %d (%.0f m)	Место смерти: %d %d %d (%.0f м)
+ЛКМ тягнути: позиція	LMB drag: position	ЛКМ тянуть: позиция
+ПКМ тягнути: поворот	RMB drag: rotation	ПКМ тянуть: поворот
+Розмір: кнопки − +	Size: − + buttons	Размер: кнопки − +
+Tab: інша рука   R: скинути	Tab: other hand   R: reset	Tab: другая рука   R: сброс
+Esc: зберегти й вийти	Esc: save and exit	Esc: сохранить и выйти
+КРИТ!	CRIT!	КРИТ!
+Удар	Hit	Удар
+Слабкий	Weak	Слабый
+мс	ms	мс
+Зілля	Potions	Зелья
+❤ Мало здоров'я!	❤ Low health!	❤ Мало здоровья!
+Майже зламано:	Almost broken:	Почти сломано:
+[%.1fм]	[%.1fm]	[%.1fм]

@@ -84,7 +84,7 @@ public final class WorldVisuals {
             }
             if (Modules.NAMES.enabled) {
                 String text = e.getName().getString();
-                if (Modules.NAMES.on("distance")) text += String.format(" [%.1fм]", client.player.distanceTo(e));
+                if (Modules.NAMES.on("distance")) text += String.format(Lang.t(" [%.1fм]"), client.player.distanceTo(e));
                 // World-space text shrinks with distance, so grow it to compensate.
                 float distance = client.player.distanceTo(e);
                 float factor = 1;

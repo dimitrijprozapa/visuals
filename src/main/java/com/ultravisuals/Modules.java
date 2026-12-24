@@ -8,7 +8,7 @@ public final class Modules {
     public static final String PREMIUM = "Преміум";
     /** Set once the promo code has been entered; saved in the config. */
     public static boolean premiumUnlocked;
-    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум"};
+    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум", "Налаштування"};
 
     public static final Module BLOCK = add(new Module("block", "Підсвітка блока", "Світ", true)
             .color(90, 200, 255).slider("width", "Товщина", 1, 8, 2.5f).slider("fill", "Заливка", 0, 120, 35).fx(0, 190, 90, 255));

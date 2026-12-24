@@ -70,7 +70,7 @@ public final class Combat {
         for (Module m : Modules.ALL) {
             Boolean before = STATES.put(m, m.enabled);
             if (before != null && before != m.enabled) {
-                note(m.name + (m.enabled ? ": увімкнено" : ": вимкнено"), m.enabled ? 0xFF6CFF9A : 0xFFFF6C7A);
+                note(Lang.t(m.name) + (m.enabled ? Lang.t(": увімкнено") : Lang.t(": вимкнено")), m.enabled ? 0xFF6CFF9A : 0xFFFF6C7A);
             }
         }
         if (pending != null) {
@@ -95,7 +95,7 @@ public final class Combat {
                 if (NUMBERS.size() >= 20) NUMBERS.pollFirst();
                 Vec3 pos = e.position().add(ThreadLocalRandom.current().nextDouble(-0.4, 0.4),
                         e.getBbHeight() * 0.8, ThreadLocalRandom.current().nextDouble(-0.4, 0.4));
-                String text = totem ? "ТОТЕМ!" : Modules.NUMBERS.pick("unit") == 0
+                String text = totem ? Lang.t("ТОТЕМ!") : Modules.NUMBERS.pick("unit") == 0
                         ? String.format("-%.1f ❤", lost / 2) : String.format("-%.1f HP", lost);
                 NUMBERS.addLast(new Number(pos, text, time));
             }
@@ -113,7 +113,7 @@ public final class Combat {
     private static void killed(Minecraft client, LivingEntity e) {
         kills++;
         Module m = Modules.KILL;
-        note("Вбито: " + e.getName().getString(), 0xFFFFD060);
+        note(Lang.t("Вбито: ") + e.getName().getString(), 0xFFFFD060);
         if (!m.enabled) return;
         ThreadLocalRandom r = ThreadLocalRandom.current();
         Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
@@ -230,7 +230,7 @@ public final class Combat {
         int y = h - 14;
         if (Modules.SPEED.enabled) {
             double dx = p.getX() - p.xo, dz = p.getZ() - p.zo;
-            String text = String.format("%.1f б/с  |  %s", Math.sqrt(dx * dx + dz * dz) * 20,
+            String text = String.format(Lang.t("%.1f б/с  |  %s"), Math.sqrt(dx * dx + dz * dz) * 20,
                     p.getDirection().getName());
             HudEdit.begin(g, Modules.SPEED, 6, y - 4, client.font.width(text) + 12, 15);
             Hud.panel(g, 6, y - 4, client.font.width(text) + 12, 15, accent);
@@ -238,7 +238,7 @@ public final class Combat {
             HudEdit.end(g);
         }
         if (Modules.KILLS.enabled && kills > 0) {
-            g.centeredText(client.font, "Вбивств: " + kills, w / 2, 6, accent);
+            g.centeredText(client.font, Lang.t("Вбивств: ") + kills, w / 2, 6, accent);
         }
         if (Modules.NOTIFY.enabled) {
             int ny = h - 40;

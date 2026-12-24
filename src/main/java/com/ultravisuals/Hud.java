@@ -70,17 +70,17 @@ public final class Hud {
             int y = 6, i = 0, widest = 0, rowsShown = 0;
             for (Module m : Modules.ALL) {
                 if (!listed(m)) continue;
-                widest = Math.max(widest, client.font.width(m.name));
+                widest = Math.max(widest, client.font.width(Lang.t(m.name)));
                 rowsShown++;
             }
             HudEdit.begin(g, Modules.LIST, w - widest - 14, 6, widest + 14, rowsShown * 11);
             for (Module m : Modules.ALL) {
                 if (!listed(m)) continue;
                 int c = Modules.THEME.argb(i++ * 0.03f) | 0xFF000000;
-                int x = w - client.font.width(m.name) - 10;
+                int x = w - client.font.width(Lang.t(m.name)) - 10;
                 g.fill(x - 4, y, w, y + 11, 0x90101018);
                 g.fill(w - 2, y, w, y + 11, c);
-                g.text(client.font, m.name, x, y + 2, c);
+                g.text(client.font, Lang.t(m.name), x, y + 2, c);
                 y += 11;
             }
             HudEdit.end(g);
@@ -136,7 +136,7 @@ public final class Hud {
             }
         }
         if (Modules.MARKER.on("text")) {
-            String text = kind == 2 ? "КРИТ!" : kind == 1 ? "Удар" : "Слабкий";
+            String text = kind == 2 ? Lang.t("КРИТ!") : kind == 1 ? Lang.t("Удар") : Lang.t("Слабкий");
             g.centeredText(client.font, text, cx, cy + to + 4, Module.alpha(base, fade));
         }
     }

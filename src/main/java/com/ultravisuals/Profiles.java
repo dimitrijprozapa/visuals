@@ -48,7 +48,7 @@ public final class Profiles {
     }
 
     static boolean save(String name) {
-        if (clean(name).isEmpty()) return report(false, "Напишіть назву конфігу");
+        if (clean(name).isEmpty()) return report(false, Lang.t("Напишіть назву конфігу"));
         boolean ok = false;
         try {
             Files.createDirectories(folder());
@@ -56,12 +56,12 @@ public final class Profiles {
         } catch (IOException ex) {
             UltraVisuals.LOG.warn("Cannot save config " + name, ex);
         }
-        return report(ok, ok ? "Збережено: " + clean(name) : "Не вдалося зберегти");
+        return report(ok, ok ? Lang.t("Збережено: ") + clean(name) : Lang.t("Не вдалося зберегти"));
     }
 
     static boolean load(String name) {
         boolean ok = exists(name) && Config.loadProfile(file(name));
-        return report(ok, ok ? "Завантажено: " + clean(name) : "Немає такого конфігу або файл пошкоджений");
+        return report(ok, ok ? Lang.t("Завантажено: ") + clean(name) : Lang.t("Немає такого конфігу або файл пошкоджений"));
     }
 
     static boolean delete(String name) {
@@ -71,7 +71,7 @@ public final class Profiles {
         } catch (IOException ex) {
             UltraVisuals.LOG.warn("Cannot delete config " + name, ex);
         }
-        return report(ok, ok ? "Видалено: " + clean(name) : "Не вдалося видалити");
+        return report(ok, ok ? Lang.t("Видалено: ") + clean(name) : Lang.t("Не вдалося видалити"));
     }
 
     private static boolean report(boolean ok, String text) {
@@ -91,9 +91,9 @@ public final class Profiles {
             case "delete" -> delete(name);
             case "list" -> {
                 List<String> all = names();
-                report(true, all.isEmpty() ? "Конфігів ще немає" : "Конфіги: " + String.join(", ", all));
+                report(true, all.isEmpty() ? Lang.t("Конфігів ще немає") : Lang.t("Конфіги: ") + String.join(", ", all));
             }
-            default -> report(false, ".cfg save | load | delete <назва>, .cfg list");
+            default -> report(false, Lang.t(".cfg save | load | delete <назва>, .cfg list"));
         }
         return true;
     }

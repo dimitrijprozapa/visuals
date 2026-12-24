@@ -121,23 +121,23 @@ public final class Finder {
                     int typed;
                     if (be instanceof TrappedChestBlockEntity) {
                         key = "trapped";
-                        name = "Пастка";
+                        name = Lang.t("Пастка");
                         typed = 0xFF4040;
                     } else if (be instanceof ChestBlockEntity) {
                         key = "chest";
-                        name = "Скриня";
+                        name = Lang.t("Скриня");
                         typed = 0xFFAA28;
                     } else if (be instanceof EnderChestBlockEntity) {
                         key = "ender";
-                        name = "Ендер-скриня";
+                        name = Lang.t("Ендер-скриня");
                         typed = 0xB050FF;
                     } else if (be instanceof BarrelBlockEntity) {
                         key = "barrel";
-                        name = "Бочка";
+                        name = Lang.t("Бочка");
                         typed = 0xC8905A;
                     } else if (be instanceof ShulkerBoxBlockEntity) {
                         key = "shulker";
-                        name = "Шалкер";
+                        name = Lang.t("Шалкер");
                         typed = 0xFF70D0;
                     } else {
                         continue;
@@ -187,7 +187,7 @@ public final class Finder {
                 Art.crystal(center.add(0, 0.8 + 0.3 * grow, 0), 0.13f * grow, 0.22f * grow, now * 2, color, true);
             }
             if (m.on("label")) {
-                Gizmos.billboardText(String.format("%s %.0fм", chest.name(), distance),
+                Gizmos.billboardText(String.format(Lang.t("%s %.0fм"), chest.name(), distance),
                         center.add(0, 0.75 + (distance > 14 && m.on("marker") ? 0.65 * grow : 0), 0),
                         TextGizmo.Style.forColorAndCentered(color | 0xFF000000)
                                 .withScale(m.get("text") * (float) Math.max(1, distance / 7))).setAlwaysOnTop();
@@ -318,7 +318,7 @@ public final class Finder {
 
     static void hud(Minecraft client, GuiGraphicsExtractor g) {
         if (!Modules.DEATH.enabled || death == null) return;
-        String text = String.format("Місце смерті: %d %d %d (%.0f м)", (int) Math.floor(death.x),
+        String text = String.format(Lang.t("Місце смерті: %d %d %d (%.0f м)"), (int) Math.floor(death.x),
                 (int) Math.floor(death.y), (int) Math.floor(death.z),
                 client.player.position().distanceTo(death));
         g.centeredText(client.font, text, g.guiWidth() / 2, 18, Modules.DEATH.argb(0) | 0xFF000000);

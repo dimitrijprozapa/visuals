@@ -22,6 +22,9 @@ public final class Config {
 
     private static final class Data {
         boolean premium;
+        int language, tpaCommand;
+        boolean autoTpa;
+        String friends = "";
         Map<String, Entry> modules = new LinkedHashMap<>();
     }
 
@@ -45,7 +48,13 @@ public final class Config {
             Data data = GSON.fromJson(Files.readString(path), Data.class);
             if (data == null || data.modules == null) return false;
             // Only the automatic config remembers whether premium was unlocked.
-            if (startup) Modules.premiumUnlocked = data.premium;
+            if (startup) {
+                Modules.premiumUnlocked = data.premium;
+                Lang.current = Math.floorMod(data.language, Lang.NAMES.length);
+                AutoTpa.command = Math.floorMod(data.tpaCommand, AutoTpa.COMMANDS.length);
+                AutoTpa.enabled = data.autoTpa;
+                AutoTpa.friends = data.friends == null ? "" : data.friends;
+            }
             for (Module m : Modules.ALL) {
                 Entry e = data.modules.get(m.id);
                 if (e == null) continue;
@@ -78,6 +87,10 @@ public final class Config {
     static boolean write(Path path) {
         Data data = new Data();
         data.premium = Modules.premiumUnlocked;
+        data.language = Lang.current;
+        data.tpaCommand = AutoTpa.command;
+        data.autoTpa = AutoTpa.enabled;
+        data.friends = AutoTpa.friends;
         for (Module m : Modules.ALL) {
             Entry e = new Entry();
             e.enabled = m.enabled;

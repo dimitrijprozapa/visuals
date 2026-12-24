@@ -60,7 +60,7 @@ public final class NewHud {
         String text = "";
         if (Modules.INFO.on("ping") && client.getConnection() != null) {
             PlayerInfo info = client.getConnection().getPlayerInfo(client.player.getUUID());
-            if (info != null) text += "  |  " + info.getLatency() + " мс";
+            if (info != null) text += "  |  " + info.getLatency() + Lang.t(" мс");
         }
         if (Modules.INFO.on("clock")) {
             LocalTime now = LocalTime.now();
@@ -89,7 +89,7 @@ public final class NewHud {
         x += 80;
         if (list.isEmpty()) {
             Hud.panel(g, x, y, 122, 24, 0xFF888899);
-            g.text(client.font, "Зілля", x + 8, y + 8, 0xFFFFFFFF);
+            g.text(client.font, Lang.t("Зілля"), x + 8, y + 8, 0xFFFFFFFF);
         }
         long now = System.currentTimeMillis();
         for (MobEffectInstance e : list) {
@@ -175,13 +175,13 @@ public final class NewHud {
                 g.fill(42, i * 2, w - 42, i * 2 + 2, c);
                 g.fill(42, h - i * 2 - 2, w - 42, h - i * 2, c);
             }
-            g.centeredText(client.font, "❤ Мало здоров'я!", w / 2, y, Art.mix(0xFFFF4050, 0xFFFFFFFF, pulse * 0.5f));
+            g.centeredText(client.font, Lang.t("❤ Мало здоров'я!"), w / 2, y, Art.mix(0xFFFF4050, 0xFFFFFFFF, pulse * 0.5f));
             y -= 12;
         }
         ItemStack stack = worn(p);
         if (stack != null) {
             int left = stack.getMaxDamage() - stack.getDamageValue();
-            String text = "Майже зламано: " + stack.getHoverName().getString() + " (" + left + ")";
+            String text = Lang.t("Майже зламано: ") + stack.getHoverName().getString() + " (" + left + ")";
             int tw = client.font.width(text);
             g.item(stack, w / 2 - tw / 2 - 20, y - 4);
             g.text(client.font, text, w / 2 - tw / 2, y, Art.mix(0xFFFFB030, 0xFFFFFFFF, pulse * 0.4f));

@@ -48,9 +48,9 @@ public final class MenuScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = (height - H) / 2;
-        search = new EditBox(font, left + 96, top + 8, 150, 16, Component.literal("Пошук"));
+        search = new EditBox(font, left + 96, top + 8, 150, 16, Component.literal(Lang.t("Пошук")));
         search.setValue(query);
-        search.setHint(Component.literal("Пошук..."));
+        search.setHint(Component.literal(Lang.t("Пошук...")));
         search.setResponder(s -> {
             query = s;
             listScroll = 0;
@@ -58,10 +58,10 @@ public final class MenuScreen extends Screen {
         addRenderableWidget(search);
 
         String typed = promo == null ? "" : promo.getValue();
-        promo = new EditBox(font, width / 2 - 80, height / 2 - 8, 160, 18, Component.literal("Промокод"));
+        promo = new EditBox(font, width / 2 - 80, height / 2 - 8, 160, 18, Component.literal(Lang.t("Промокод")));
         promo.setMaxLength(32);
         promo.setValue(typed);
-        promo.setHint(Component.literal("Введіть промокод..."));
+        promo.setHint(Component.literal(Lang.t("Введіть промокод...")));
         promo.setResponder(s -> wrongCode = false);
         addRenderableWidget(promo);
         ask(asking);
@@ -103,13 +103,13 @@ public final class MenuScreen extends Screen {
             Hud.round(g, x - i, y - i, 200 + i * 2, 96 + i * 2, Module.alpha(accent, 0.09f));
         }
         Hud.round(g, x, y, 200, 96, 0xFF14141F);
-        g.centeredText(font, "★ Преміум ★", width / 2, y + 9, accent);
-        g.centeredText(font, wrongCode ? "Невірний промокод" : "Введіть промокод", width / 2, y + 24,
+        g.centeredText(font, Lang.t("★ Преміум ★"), width / 2, y + 9, accent);
+        g.centeredText(font, wrongCode ? Lang.t("Невірний промокод") : Lang.t("Введіть промокод"), width / 2, y + 24,
                 wrongCode ? 0xFFFF6C7A : 0xFFB0B0C0);
         for (int i = 0; i < 2; i++) {
             int bx = x + 20 + i * 84;
             Hud.round(g, bx, y + 68, 76, 18, in(mouseX, mouseY, bx, y + 68, 76, 18) ? 0xFF3A3A5A : 0xFF25253A);
-            g.centeredText(font, i == 0 ? "Активувати" : "Скасувати", bx + 38, y + 73, 0xFFFFFFFF);
+            g.centeredText(font, i == 0 ? Lang.t("Активувати") : Lang.t("Скасувати"), bx + 38, y + 73, 0xFFFFFFFF);
         }
     }
 
@@ -118,7 +118,7 @@ public final class MenuScreen extends Screen {
         return Modules.ALL.stream()
                 .filter(m -> !Modules.locked(m))
                 .filter(m -> q.isEmpty() ? m.category.equals(category)
-                        : m.name.toLowerCase(java.util.Locale.ROOT).contains(q))
+                        : Lang.t(m.name).toLowerCase(java.util.Locale.ROOT).contains(q))
                 .toList();
     }
 
@@ -165,7 +165,7 @@ public final class MenuScreen extends Screen {
             if (active || hover) Hud.round(g, left + 6, cy, 80, ROW - 2, active ? 0xFF2A2A44 : 0xFF1C1C2C);
             if (active) g.fill(left + 6, cy + 3, left + 8, cy + ROW - 5, accent);
             boolean premium = c.equals(Modules.PREMIUM);
-            g.text(font, premium ? (Modules.premiumUnlocked ? "★ " : "☆ ") + c : c, left + 12, cy + 5,
+            g.text(font, premium ? (Modules.premiumUnlocked ? "★ " : "☆ ") + Lang.t(c) : Lang.t(c), left + 12, cy + 5,
                     active ? accent : premium ? 0xFFFFD050 : 0xFFB0B0C0);
             cy += ROW;
         }
@@ -175,7 +175,7 @@ public final class MenuScreen extends Screen {
         for (Module m : shown()) {
             Hud.round(g, left + 94, y, 154, ROW - 2, m == selected ? 0xFF2C2C48
                     : in(mouseX, mouseY, left + 94, y, 154, ROW) ? 0xFF20202F : 0xFF161622);
-            g.text(font, font.plainSubstrByWidth(m.name, 122), left + 98, y + 5, 0xFFE8E8F0);
+            g.text(font, font.plainSubstrByWidth(Lang.t(m.name), 122), left + 98, y + 5, 0xFFE8E8F0);
             float k = knobs.getOrDefault(m, m.enabled ? 1f : 0f);
             k += ((m.enabled ? 1f : 0f) - k) * Math.min(1f, delta * 0.45f);
             knobs.put(m, k);
@@ -190,13 +190,13 @@ public final class MenuScreen extends Screen {
         arrows(g, mouseX, mouseY, left + 94, 154);
         if (selected != null) arrows(g, mouseX, mouseY, left + 258, W - 266);
         if (selected != null) settings(g, accent);
-        else g.text(font, "Оберіть функцію", left + 268, top + 36, 0xFF77778A);
+        else g.text(font, Lang.t("Оберіть функцію"), left + 268, top + 36, 0xFF77778A);
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
     private void settings(GuiGraphicsExtractor g, int accent) {
         int x = left + 258;
-        String bind = binding == selected ? "Натисніть клавішу..." : "Клавіша: " + (selected.key < 0 ? "немає"
+        String bind = binding == selected ? Lang.t("Натисніть клавішу...") : Lang.t("Клавіша: ") + (selected.key < 0 ? Lang.t("немає")
                 : InputConstants.Type.KEYSYM.getOrCreate(selected.key).getDisplayName().getString());
         Hud.round(g, x, top + 8, 134, 16, 0xFF25253A);
         g.text(font, font.plainSubstrByWidth(bind, 126), x + 4, top + 12, accent);
@@ -209,14 +209,14 @@ public final class MenuScreen extends Screen {
         for (Module.Setting s : selected.settings.values()) {
             if (s.options != null) {
                 Hud.round(g, x, y, W - 268, 16, 0xFF25253A);
-                g.text(font, font.plainSubstrByWidth(s.label + ": < " + s.options[Math.round(s.value)] + " >",
+                g.text(font, font.plainSubstrByWidth(Lang.t(s.label) + ": < " + Lang.t(s.options[Math.round(s.value)]) + " >",
                         W - 274), x + 4, y + 4, accent);
             } else if (s.toggle) {
-                g.text(font, s.label, x, y + 4, 0xFFE8E8F0);
+                g.text(font, Lang.t(s.label), x, y + 4, 0xFFE8E8F0);
                 g.fill(left + W - 28, y + 3, left + W - 10, y + 13, s.value > 0.5f ? accent : 0xFF3A3A4A);
             } else {
                 String value = s.max > 5 ? Integer.toString(Math.round(s.value)) : String.format("%.2f", s.value);
-                g.text(font, s.label + ": " + value, x, y, 0xFFE8E8F0);
+                g.text(font, Lang.t(s.label) + ": " + value, x, y, 0xFFE8E8F0);
                 float f = (s.value - s.min) / (s.max - s.min);
                 g.fill(x, y + 12, left + W - 10, y + 15, 0xFF3A3A4A);
                 g.fill(x, y + 12, x + (int) ((W - 268) * f), y + 15, accent);
@@ -232,7 +232,7 @@ public final class MenuScreen extends Screen {
         for (int i = 0; i < 2; i++) {
             int bx = x + i * (half + 4);
             Hud.round(g, bx, y, half, 16, in(mouseX, mouseY, bx, y, half, 16) ? 0xFF3A3A5A : 0xFF1C1C2C);
-            g.centeredText(font, i == 0 ? "▲ Вгору" : "▼ Вниз", bx + half / 2, y + 4, 0xFFFFFFFF);
+            g.centeredText(font, i == 0 ? Lang.t("▲ Вгору") : Lang.t("▼ Вниз"), bx + half / 2, y + 4, 0xFFFFFFFF);
         }
     }
 
@@ -280,6 +280,10 @@ public final class MenuScreen extends Screen {
                 }
                 if (c.equals("Конфіги")) { // its own window, not a list of functions
                     net.minecraft.client.Minecraft.getInstance().gui.setScreen(new ConfigScreen(this));
+                    return true;
+                }
+                if (c.equals("Налаштування")) {
+                    net.minecraft.client.Minecraft.getInstance().gui.setScreen(new SettingsScreen(this));
                     return true;
                 }
                 category = c;

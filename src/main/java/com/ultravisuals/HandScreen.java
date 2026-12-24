@@ -12,7 +12,7 @@ public final class HandScreen extends Screen {
     private Module hand;
 
     public HandScreen(Module hand) {
-        super(Component.literal("Руки"));
+        super(Component.literal(Lang.t("Руки")));
         this.hand = hand;
         hand.enabled = true;
     }
@@ -24,8 +24,8 @@ public final class HandScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        String[] lines = {hand.name, "ЛКМ тягнути: позиція", "ПКМ тягнути: поворот",
-                "Розмір: кнопки − +", "Tab: інша рука   R: скинути", "Esc: зберегти й вийти"};
+        String[] lines = {Lang.t(hand.name), Lang.t("ЛКМ тягнути: позиція"), Lang.t("ПКМ тягнути: поворот"),
+                Lang.t("Розмір: кнопки − +"), Lang.t("Tab: інша рука   R: скинути"), Lang.t("Esc: зберегти й вийти")};
         Hud.round(g, width / 2 - 85, 8, 170, lines.length * 11 + 10, 0xD010101A);
         int y = 14;
         for (String line : lines) {
