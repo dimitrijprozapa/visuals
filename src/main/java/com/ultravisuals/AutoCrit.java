@@ -11,6 +11,7 @@ import net.minecraft.world.phys.EntityHitResult;
 /** Simple AutoCrit target modes. Friend-list players are always excluded. */
 public final class AutoCrit {
     private static int calmTicks;
+    private static boolean attackSentThisCharge;
 
     static void tick(Minecraft client) {
         Module module = Modules.AUTO_CRIT;
@@ -19,6 +20,10 @@ public final class AutoCrit {
                 || client.isPaused() || client.gui.screen() != null) return;
 
         calmTicks = player.isSprinting() ? 0 : calmTicks + 1;
+        // Wait for a complete vanilla attack cooldown, and send only one attack
+        // for each charge cycle. This is an attack action, not simulated mouse spam.
+        float charge = player.getAttackStrengthScale(0.0f);
+        if (charge < 1.0f) attackSentThisCharge = false;
         if (!(client.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof LivingEntity target) || !target.isAlive()) return;
 
@@ -33,12 +38,13 @@ public final class AutoCrit {
         // Option 0: critical hits only. Option 1: critical hits when possible,
         // otherwise perform a regular fully charged hit.
         if (module.pick("attack_mode") == 0 && !falling) return;
-        if (player.getAttackStrengthScale(0.5f) < 0.95f) return;
+        if (charge < 1.0f || attackSentThisCharge) return;
         if (player.isSprinting() || calmTicks < 2) return;
 
         // Ordinary crosshair attack; server reach and hit validation remain in control.
         client.gameMode.attack(player, target);
         player.swing(InteractionHand.MAIN_HAND);
+        attackSentThisCharge = true;
     }
 
     private AutoCrit() {}
