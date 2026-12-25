@@ -10,7 +10,7 @@ import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.vehicle.ChestMinecart;
+import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -156,7 +156,7 @@ public final class Finder {
         // entity data separately and draw a marker at their current block position.
         if (m.on("minecart")) {
             for (Entity entity : level.entitiesForRendering()) {
-                if (!(entity instanceof ChestMinecart)) continue;
+                if (!(entity instanceof MinecartChest)) continue;
                 BlockPos p = entity.blockPosition();
                 double distance = Math.sqrt(player.distanceToSqr(entity));
                 if (distance > range) continue;
