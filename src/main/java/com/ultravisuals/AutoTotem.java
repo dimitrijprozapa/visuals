@@ -45,15 +45,10 @@ public final class AutoTotem {
                     state = State.PROTECTED;
                     safeTicks = 0;
                 } else if (hp <= trigger) {
-                    // One bounded retry after checking the actual offhand and current inventory.
-                    totemSlot = findTotemSlot(player);
-                    if (totemSlot >= 9 && totemSlot <= 44) {
-                        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, totemSlot, 40,
-                                ContainerInput.SWAP, player);
-                        waitTicks = 12;
-                    } else {
-                        state = State.PROTECTED; // no totem available; avoid item ping-pong
-                    }
+                    // The server may update the offhand after movement/attack packet bursts.
+                    // Keep waiting for authoritative inventory confirmation; never send a
+                    // second SWAP from this state, which could reverse the first one.
+                    waitTicks = 25;
                 } else {
                     state = State.PROTECTED;
                     safeTicks = 0;
@@ -64,13 +59,20 @@ public final class AutoTotem {
                 // newly found totem. Never restore the original item during low HP.
                 if (hp < recover) {
                     safeTicks = 0;
-                    if (!offhandTotem) {
+                    // Re-equip only if the offhand is truly empty (totem was consumed).
+                    // If the tracked original item is still there, the previous swap was
+                    // not confirmed by the server: do not send another SWAP and ping-pong.
+                    if (player.getOffhandItem().isEmpty()
+                            || ItemStack.isSameItemSameComponents(player.getOffhandItem(), originalOffhand)) {
                         int slot = findTotemSlot(player);
                         if (slot >= 9 && slot <= 44) {
+                            // Re-attempt only after the inventory confirms the totem is still
+                            // available and the offhand is not already a totem.
                             client.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, 40,
                                     ContainerInput.SWAP, player);
                             totemSlot = slot;
-                            waitTicks = 12;
+                            state = State.WAIT_EQUIP;
+                            waitTicks = 25;
                         }
                     }
                     return;
