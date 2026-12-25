@@ -3,108 +3,116 @@ package com.ultravisuals;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** AutoTotem swap state machine: never restore while health is fluctuating in combat. */
+/** Tracks the offhand item across the emergency totem swap to prevent pearl/totem ping-pong. */
 public final class AutoTotem {
-    private enum State { IDLE, WAIT_EQUIP_CONFIRM, USING_TOTEM, WAIT_RESTORE_CONFIRM }
+    private enum State { IDLE, WAIT_EQUIP, PROTECTED, WAIT_RESTORE }
     private static State state = State.IDLE;
     private static int waitTicks;
     private static int safeTicks;
-    private static int swapSlot = -1;
-    private static int failedSwapCooldown;
+    private static int totemSlot = -1;
+    private static ItemStack originalOffhand = ItemStack.EMPTY;
 
     static void tick(Minecraft client) {
         Player player = client.player;
         Module module = Modules.AUTO_TOTEM;
         if (!module.enabled || player == null || client.level == null || client.gameMode == null
-                || client.isPaused() || client.gui.screen() != null) {
-            // Keep the state when temporarily paused/UI is open; do not forget an in-progress swap.
-            return;
-        }
+                || client.isPaused() || client.gui.screen() != null) return;
 
-        if (failedSwapCooldown > 0) failedSwapCooldown--;
-        if (waitTicks > 0) {
-            waitTicks--;
-            return;
-        }
-
-        float health = player.getHealth() + player.getAbsorptionAmount();
+        if (waitTicks > 0) { waitTicks--; return; }
+        float hp = player.getHealth() + player.getAbsorptionAmount();
         float trigger = module.get("health");
-        // Require health comfortably above the trigger for a sustained period before restoring.
         float recover = Math.min(20.0f, trigger + 8.0f);
         boolean offhandTotem = player.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
 
         switch (state) {
             case IDLE -> {
-                safeTicks = 0;
-                if (offhandTotem || health > trigger || failedSwapCooldown > 0) return;
-                for (int slot = 9; slot <= 44; slot++) {
-                    if (!player.inventoryMenu.getSlot(slot).getItem().is(Items.TOTEM_OF_UNDYING)) continue;
-                    client.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, 40,
-                            ContainerInput.SWAP, player);
-                    swapSlot = slot;
-                    state = State.WAIT_EQUIP_CONFIRM;
-                    waitTicks = 20;
-                    return;
-                }
+                if (offhandTotem || hp > trigger) return;
+                originalOffhand = player.getOffhandItem().copy();
+                totemSlot = findTotemSlot(player);
+                if (totemSlot < 9 || totemSlot > 44) return;
+                client.gameMode.handleContainerInput(player.inventoryMenu.containerId, totemSlot, 40,
+                        ContainerInput.SWAP, player);
+                state = State.WAIT_EQUIP;
+                waitTicks = 8;
             }
-            case WAIT_EQUIP_CONFIRM -> {
-                // Only enter the totem-use phase after the client/server inventory reflects it.
+            case WAIT_EQUIP -> {
+                // Keep the emergency state latched; do not swap back just because the
+                // inventory update arrived late or the health value briefly changed.
                 if (offhandTotem) {
-                    state = State.USING_TOTEM;
+                    state = State.PROTECTED;
                     safeTicks = 0;
-                } else {
-                    // Never resend the same SWAP: if the first click was delayed or rejected,
-                    // a second SWAP can undo it and cause offhand/inventory ping-pong.
-                    // Back off for a while, then allow a fresh single attempt.
-                    state = State.IDLE;
-                    swapSlot = -1;
-                    safeTicks = 0;
-                    failedSwapCooldown = 100;
-                }
-            }
-            case USING_TOTEM -> {
-                // Totem may be consumed by the server and the offhand becomes empty.
-                // Stay in this state instead of returning to IDLE and swapping another
-                // totem over the user's original offhand item during the same fight.
-                if (health >= recover) safeTicks++;
-                else safeTicks = 0;
-                if (safeTicks < 100) return;
-
-                // Restore the item that was displaced when the emergency totem was equipped.
-                // If the totem is still in offhand, SWAP returns the original item to offhand
-                // and places the totem back in its original inventory slot. If it was consumed,
-                // the empty offhand receives the saved original item from that slot.
-                if (swapSlot >= 9 && swapSlot <= 44) {
-                    var savedSlotItem = player.inventoryMenu.getSlot(swapSlot).getItem();
-                    if (!savedSlotItem.is(Items.TOTEM_OF_UNDYING)
-                            && (player.getOffhandItem().isEmpty() || offhandTotem)) {
-                        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, swapSlot, 40,
+                } else if (hp <= trigger) {
+                    // One bounded retry after checking the actual offhand and current inventory.
+                    totemSlot = findTotemSlot(player);
+                    if (totemSlot >= 9 && totemSlot <= 44) {
+                        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, totemSlot, 40,
                                 ContainerInput.SWAP, player);
-                        state = State.WAIT_RESTORE_CONFIRM;
-                        waitTicks = 30;
+                        waitTicks = 12;
                     } else {
-                        // Keep the state latched while the slot/offhand is ambiguous.
-                        safeTicks = 0;
+                        state = State.PROTECTED; // no totem available; avoid item ping-pong
                     }
                 } else {
+                    state = State.PROTECTED;
                     safeTicks = 0;
                 }
             }
-            case WAIT_RESTORE_CONFIRM -> {
-                if (!offhandTotem) {
+            case PROTECTED -> {
+                // If the totem was consumed while HP is still dangerous, re-arm with a
+                // newly found totem. Never restore the original item during low HP.
+                if (hp < recover) {
+                    safeTicks = 0;
+                    if (!offhandTotem) {
+                        int slot = findTotemSlot(player);
+                        if (slot >= 9 && slot <= 44) {
+                            client.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, 40,
+                                    ContainerInput.SWAP, player);
+                            totemSlot = slot;
+                            waitTicks = 12;
+                        }
+                    }
+                    return;
+                }
+                safeTicks++;
+                if (safeTicks < 60) return;
+                // Only restore when the offhand is empty or still has the emergency totem.
+                // The original offhand stack was displaced into totemSlot by the first SWAP.
+                if (totemSlot >= 9 && totemSlot <= 44
+                        && (player.getOffhandItem().isEmpty() || offhandTotem)) {
+                    ItemStack slotStack = player.inventoryMenu.getSlot(totemSlot).getItem();
+                    if (!slotStack.is(Items.TOTEM_OF_UNDYING)
+                            && (originalOffhand.isEmpty() || ItemStack.isSameItemSameComponents(slotStack, originalOffhand))) {
+                        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, totemSlot, 40,
+                                ContainerInput.SWAP, player);
+                        state = State.WAIT_RESTORE;
+                        waitTicks = 12;
+                    }
+                }
+            }
+            case WAIT_RESTORE -> {
+                // Reset only once the tracked original item is actually back in the offhand.
+                if (ItemStack.isSameItemSameComponents(player.getOffhandItem(), originalOffhand)) {
                     state = State.IDLE;
-                    swapSlot = -1;
+                    totemSlot = -1;
+                    originalOffhand = ItemStack.EMPTY;
                     safeTicks = 0;
                 } else {
-                    // The server may reject the swap. Keep the totem and wait; never spam retries.
-                    state = State.USING_TOTEM;
+                    // Don't repeat a possibly delayed swap; retain the state and check later.
+                    state = State.PROTECTED;
                     safeTicks = 0;
-                    waitTicks = 40;
+                    waitTicks = 25;
                 }
             }
         }
+    }
+
+    private static int findTotemSlot(Player player) {
+        for (int slot = 9; slot <= 44; slot++) {
+            if (player.inventoryMenu.getSlot(slot).getItem().is(Items.TOTEM_OF_UNDYING)) return slot;
+        }
+        return -1;
     }
 
     private AutoTotem() {}
