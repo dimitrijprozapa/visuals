@@ -11,7 +11,8 @@ public final class AutoTotem {
     private static State state = State.IDLE;
     private static int waitTicks;
     private static int safeTicks;
-    private static int swapSlot = -1;\n    private static int failedSwapCooldown;
+    private static int swapSlot = -1;
+    private static int failedSwapCooldown;
 
     static void tick(Minecraft client) {
         Player player = client.player;
