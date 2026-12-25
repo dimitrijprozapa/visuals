@@ -32,7 +32,7 @@ public final class AutoTotem {
         float health = player.getHealth() + player.getAbsorptionAmount();
         float trigger = module.get("health");
         // Require health comfortably above the trigger for a sustained period before restoring.
-        float recover = Math.min(20.0f, trigger + 4.0f);
+        float recover = Math.min(20.0f, trigger + 8.0f);
         boolean offhandTotem = player.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
 
         switch (state) {
@@ -70,7 +70,7 @@ public final class AutoTotem {
                 // totem over the user's original offhand item during the same fight.
                 if (health >= recover) safeTicks++;
                 else safeTicks = 0;
-                if (safeTicks < 40) return;
+                if (safeTicks < 100) return;
 
                 // Restore the item that was displaced when the emergency totem was equipped.
                 // If the totem is still in offhand, SWAP returns the original item to offhand
