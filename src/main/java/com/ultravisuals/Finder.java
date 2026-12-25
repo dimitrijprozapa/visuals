@@ -9,7 +9,7 @@ import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.ItemEntity;\nimport net.minecraft.world.entity.vehicle.ChestMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -149,6 +149,18 @@ public final class Finder {
                     int color = m.on("types") ? typed | ((int) m.get("alpha") << 24) : m.argb(0);
                     CHESTS.add(new Chest(p.immutable(), name, color, distance));
                 }
+            }
+        }
+        // Chest minecarts are entities rather than block entities, so scan loaded
+        // entity data separately and draw a marker at their current block position.
+        if (m.on("minecart")) {
+            for (Entity entity : level.entitiesForRendering()) {
+                if (!(entity instanceof ChestMinecart)) continue;
+                BlockPos p = entity.blockPosition();
+                double distance = Math.sqrt(player.distanceToSqr(entity));
+                if (distance > range) continue;
+                int color = m.on("types") ? 0xFF50D0FF | ((int) m.get("alpha") << 24) : m.argb(0);
+                CHESTS.add(new Chest(p, Lang.t("Вагонетка зі скринею"), color, distance));
             }
         }
         CHESTS.sort(Comparator.comparingDouble(Chest::distance)); // nearest ones survive the limit

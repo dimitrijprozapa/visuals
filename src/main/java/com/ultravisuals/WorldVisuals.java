@@ -67,7 +67,15 @@ public final class WorldVisuals {
         Vec3 right = new Vec3(-look.z, 0, look.x).normalize();
 
         for (Entity entity : client.level.entitiesForRendering()) {
-            if (!(entity instanceof LivingEntity e) || !Targets.visible(client, e)) continue;
+            if (!(entity instanceof LivingEntity e)) continue;
+            boolean targetForOtherEsp = Targets.visible(client, e);
+            boolean tracerTarget = e != client.player && e.isAlive() && !e.isSpectator()
+                    && (e instanceof Player || e instanceof net.minecraft.world.entity.Mob)
+                    && client.player.distanceToSqr(e) <= Modules.TARGETS.get("range") * Modules.TARGETS.get("range")
+                    && (Modules.TRACERS.pick("targets") == 0
+                        || (Modules.TRACERS.pick("targets") == 1 && e instanceof Player)
+                        || (Modules.TRACERS.pick("targets") == 2 && e instanceof net.minecraft.world.entity.Mob));
+            if (!targetForOtherEsp && !(Modules.TRACERS.enabled && tracerTarget)) continue;
             Vec3 at = e.getPosition(partial);
             AABB box = e.getBoundingBox().move(at.subtract(e.position()));
 
@@ -99,9 +107,20 @@ public final class WorldVisuals {
                         TextGizmo.Style.forColorAndCentered(friend ? FRIEND : 0xFFFFFFFF)
                                 .withScale(Modules.NAMES.get("scale") * factor)), xray);
             }
-            if (Modules.TRACERS.enabled) {
-                Vec3 from = Modules.TRACERS.pick("from") == 1 ? client.player.getPosition(partial) : tracerStart;
-                Art.segment(Modules.TRACERS, from, box.getCenter(), 0.01f * Modules.TRACERS.get("width"), xray, 1);
+            if (Modules.TRACERS.enabled && tracerTarget) {
+                int origin = Modules.TRACERS.pick("from");
+                Vec3 from = origin == 1 ? client.player.getPosition(partial) : tracerStart;
+                // Tracers are deliberately drawn on top so targets remain visible through walls.
+                Art.segment(Modules.TRACERS, from, box.getCenter(),
+                        0.01f * Modules.TRACERS.get("width"), true, 1);
+                if (origin == 2) {
+                    Vec3 feet = client.player.getPosition(partial);
+                    Vec3 head = client.player.getEyePosition(partial);
+                    Art.segment(Modules.TRACERS, feet, box.getCenter(),
+                            0.01f * Modules.TRACERS.get("width"), true, 1);
+                    Art.segment(Modules.TRACERS, head, box.getCenter(),
+                            0.01f * Modules.TRACERS.get("width"), true, 1);
+                }
             }
         }
     }

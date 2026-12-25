@@ -35,7 +35,7 @@ public final class Modules {
             .flag("distance", "Відстань", true).slider("scale", "Розмір", 0.2f, 1.5f, 0.5f)
             .flag("auto", "Однаковий здалеку", true).slider("boost", "Збільшення здалеку", 0, 1, 0.3f));
     public static final Module TRACERS = add(new Module("tracers", "Лінії до сутностей", PREMIUM, false)
-            .color(255, 210, 80).slider("width", "Товщина", 1, 6, 1.5f).choice("from", "Початок", "Від прицілу", "Від ніг").fx(1, 255, 60, 140));
+            .color(255, 210, 80).slider("width", "Товщина", 1, 6, 1.5f).choice("from", "Початок", "Від прицілу", "Від ніг", "Зверху і знизу")\n            .choice("targets", "Цілі", "Гравці + моби", "Лише гравці", "Лише моби").fx(1, 255, 60, 140));
 
     public static final Module HIT = add(new Module("hit", "Ефект удару", "Ефекти", true)
             .color(255, 255, 255).slider("count", "Частинки", 4, 40, 14).fx(1, 120, 180, 255)
@@ -96,7 +96,7 @@ public final class Modules {
             .flag("gold", "Золото", false).flag("iron", "Залізо", false)
             .slider("radius", "Радіус", 8, 32, 20));
     public static final Module CHESTS = add(new Module("chests", "Пошук скринь (одиночна)", PREMIUM, false)
-            .slider("range", "Дальність (блоки)", 8, 256, 64).slider("limit", "Макс. кількість", 10, 500, 150)
+            .slider("range", "Дальність (блоки)", 8, 1000, 256).slider("limit", "Макс. кількість", 10, 500, 150)
             .choice("style", "Вигляд", "Скляний куб", "Кутики", "Кристал", "Лише рамка")
             .color(255, 170, 40).slider("width", "Товщина", 1, 8, 3).slider("fill", "Заливка", 0, 160, 60)
             .flag("glow", "Сяйво", true).flag("label", "Назва і відстань", true)
@@ -104,7 +104,7 @@ public final class Modules {
             .flag("beam", "Промінь угору", false).flag("tracer", "Лінія до скрині", false)
             .flag("chest", "Звичайні скрині", true).flag("trapped", "Скрині-пастки", true)
             .flag("ender", "Ендер-скрині", true).flag("barrel", "Бочки", true)
-            .flag("shulker", "Шалкери", true).flag("types", "Різні кольори за типом", true));
+            .flag("shulker", "Шалкери", true).flag("types", "Різні кольори за типом", true)\n            .flag("minecart", "Вагонетки зі скринею", true));
     public static final Module LIGHT = add(new Module("light", "Місця спавну (одиночна)", PREMIUM, false)
             .color(255, 50, 50));
     public static final Module PATH = add(new Module("path", "Траєкторія (одиночна)", PREMIUM, true)
