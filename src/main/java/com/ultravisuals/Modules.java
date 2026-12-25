@@ -35,7 +35,8 @@ public final class Modules {
             .flag("distance", "Відстань", true).slider("scale", "Розмір", 0.2f, 1.5f, 0.5f)
             .flag("auto", "Однаковий здалеку", true).slider("boost", "Збільшення здалеку", 0, 1, 0.3f));
     public static final Module TRACERS = add(new Module("tracers", "Лінії до сутностей", PREMIUM, false)
-            .color(255, 210, 80).slider("width", "Товщина", 1, 6, 1.5f).choice("from", "Початок", "Від прицілу", "Від ніг", "Зверху і знизу")\n            .choice("targets", "Цілі", "Гравці + моби", "Лише гравці", "Лише моби").fx(1, 255, 60, 140));
+            .color(255, 210, 80).slider("width", "Товщина", 1, 6, 1.5f).choice("from", "Початок", "Від прицілу", "Від ніг", "Зверху і знизу")
+            .choice("targets", "Цілі", "Гравці + моби", "Лише гравці", "Лише моби").fx(1, 255, 60, 140));
 
     public static final Module HIT = add(new Module("hit", "Ефект удару", "Ефекти", true)
             .color(255, 255, 255).slider("count", "Частинки", 4, 40, 14).fx(1, 120, 180, 255)
