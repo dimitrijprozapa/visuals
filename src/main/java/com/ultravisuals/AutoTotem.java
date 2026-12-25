@@ -11,7 +11,7 @@ public final class AutoTotem {
     private static State state = State.IDLE;
     private static int waitTicks;
     private static int safeTicks;
-    private static int swapSlot = -1;
+    private static int swapSlot = -1;\n    private static int failedSwapCooldown;
 
     static void tick(Minecraft client) {
         Player player = client.player;
@@ -53,38 +53,40 @@ public final class AutoTotem {
                     state = State.USING_TOTEM;
                     safeTicks = 0;
                 } else {
-                    // One retry after a sync window; avoid rapid phantom swapping.
-                    if (swapSlot >= 9 && swapSlot <= 44
-                            && player.inventoryMenu.getSlot(swapSlot).getItem().is(Items.TOTEM_OF_UNDYING)) {
-                        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, swapSlot, 40,
-                                ContainerInput.SWAP, player);
-                        waitTicks = 30;
-                    } else {
-                        state = State.IDLE;
-                        swapSlot = -1;
-                    }
-                }
-            }
-            case USING_TOTEM -> {
-                // If server sync removed the totem unexpectedly, don't blindly swap items back.
-                if (!offhandTotem) {
+                    // Never resend the same SWAP: if the first click was delayed or rejected,
+                    // a second SWAP can undo it and cause offhand/inventory ping-pong.
+                    // Back off for a while, then allow a fresh single attempt.
                     state = State.IDLE;
                     swapSlot = -1;
                     safeTicks = 0;
-                    return;
+                    failedSwapCooldown = 100;
                 }
+            }
+            case USING_TOTEM -> {
+                // Totem may be consumed by the server and the offhand becomes empty.
+                // Stay in this state instead of returning to IDLE and swapping another
+                // totem over the user's original offhand item during the same fight.
                 if (health >= recover) safeTicks++;
                 else safeTicks = 0;
-                // About 2 seconds of stable recovered health prevents combat damage flicker.
                 if (safeTicks < 40) return;
-                if (swapSlot >= 9 && swapSlot <= 44
-                        && !player.inventoryMenu.getSlot(swapSlot).getItem().is(Items.TOTEM_OF_UNDYING)) {
-                    client.gameMode.handleContainerInput(player.inventoryMenu.containerId, swapSlot, 40,
-                            ContainerInput.SWAP, player);
-                    state = State.WAIT_RESTORE_CONFIRM;
-                    waitTicks = 30;
+
+                // Restore the item that was displaced when the emergency totem was equipped.
+                // If the totem is still in offhand, SWAP returns the original item to offhand
+                // and places the totem back in its original inventory slot. If it was consumed,
+                // the empty offhand receives the saved original item from that slot.
+                if (swapSlot >= 9 && swapSlot <= 44) {
+                    var savedSlotItem = player.inventoryMenu.getSlot(swapSlot).getItem();
+                    if (!savedSlotItem.is(Items.TOTEM_OF_UNDYING)
+                            && (player.getOffhandItem().isEmpty() || offhandTotem)) {
+                        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, swapSlot, 40,
+                                ContainerInput.SWAP, player);
+                        state = State.WAIT_RESTORE_CONFIRM;
+                        waitTicks = 30;
+                    } else {
+                        // Keep the state latched while the slot/offhand is ambiguous.
+                        safeTicks = 0;
+                    }
                 } else {
-                    // Can't safely identify the original item slot; keep the totem equipped.
                     safeTicks = 0;
                 }
             }
