@@ -22,6 +22,7 @@ public final class AutoTotem {
             return;
         }
 
+        if (failedSwapCooldown > 0) failedSwapCooldown--;
         if (waitTicks > 0) {
             waitTicks--;
             return;
@@ -36,7 +37,7 @@ public final class AutoTotem {
         switch (state) {
             case IDLE -> {
                 safeTicks = 0;
-                if (offhandTotem || health > trigger) return;
+                if (offhandTotem || health > trigger || failedSwapCooldown > 0) return;
                 for (int slot = 9; slot <= 44; slot++) {
                     if (!player.inventoryMenu.getSlot(slot).getItem().is(Items.TOTEM_OF_UNDYING)) continue;
                     client.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, 40,
