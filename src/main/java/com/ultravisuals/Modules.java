@@ -105,7 +105,8 @@ public final class Modules {
             .flag("beam", "Промінь угору", false).flag("tracer", "Лінія до скрині", false)
             .flag("chest", "Звичайні скрині", true).flag("trapped", "Скрині-пастки", true)
             .flag("ender", "Ендер-скрині", true).flag("barrel", "Бочки", true)
-            .flag("shulker", "Шалкери", true).flag("types", "Різні кольори за типом", true)\n            .flag("minecart", "Вагонетки зі скринею", true));
+            .flag("shulker", "Шалкери", true).flag("types", "Різні кольори за типом", true)
+            .flag("minecart", "Вагонетки зі скринею", true));
     public static final Module LIGHT = add(new Module("light", "Місця спавну (одиночна)", PREMIUM, false)
             .color(255, 50, 50));
     public static final Module PATH = add(new Module("path", "Траєкторія (одиночна)", PREMIUM, true)
