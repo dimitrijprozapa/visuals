@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class MenuScreen extends Screen {
-    private static final int W = 420, H = 230, ROW = 19;
+    private static final int W = 420, H = 250, ROW = 19;
     private static String category = Modules.CATEGORIES[0];
 
     private final Map<Module, Float> knobs = new HashMap<>();
@@ -21,6 +21,7 @@ public final class MenuScreen extends Screen {
     private static final String PROMO = "?!mine!?";
     private EditBox search, promo;
     private boolean asking, wrongCode;
+    private String unlockDestination = Modules.PREMIUM;
     private String query = "";
     private Module selected, binding;
     private Module.Setting dragging;
@@ -41,7 +42,7 @@ public final class MenuScreen extends Screen {
     public MenuScreen() {
         super(Component.literal("UltraVisuals"));
         // Every visit to the premium tab goes through its window again.
-        if (category.equals(Modules.PREMIUM)) category = Modules.CATEGORIES[0];
+        if (category.equals(Modules.PREMIUM) || category.equals(Modules.KILLAURA_CATEGORY)) category = Modules.CATEGORIES[0];
     }
 
     @Override
@@ -90,7 +91,7 @@ public final class MenuScreen extends Screen {
         Modules.premiumUnlocked = true;
         Config.save();
         ask(false);
-        category = Modules.PREMIUM;
+        category = unlockDestination;
         search.setValue("");
         selected = null;
         listScroll = 0;
@@ -164,7 +165,7 @@ public final class MenuScreen extends Screen {
             boolean hover = in(mouseX, mouseY, left + 6, cy, 80, ROW);
             if (active || hover) Hud.round(g, left + 6, cy, 80, ROW - 2, active ? 0xFF2A2A44 : 0xFF1C1C2C);
             if (active) g.fill(left + 6, cy + 3, left + 8, cy + ROW - 5, accent);
-            boolean premium = c.equals(Modules.PREMIUM);
+            boolean premium = c.equals(Modules.PREMIUM) || c.equals(Modules.KILLAURA_CATEGORY);
             g.text(font, premium ? (Modules.premiumUnlocked ? "★ " : "☆ ") + Lang.t(c) : Lang.t(c), left + 12, cy + 5,
                     active ? accent : premium ? 0xFFFFD050 : 0xFFB0B0C0);
             cy += ROW;
@@ -280,6 +281,12 @@ public final class MenuScreen extends Screen {
         for (String c : Modules.CATEGORIES) {
             if (in(mx, my, left + 6, cy, 80, ROW)) {
                 if (c.equals(Modules.PREMIUM) && (!category.equals(c) || !query.isEmpty())) {
+                    unlockDestination = Modules.PREMIUM;
+                    ask(true);
+                    return true;
+                }
+                if (c.equals(Modules.KILLAURA_CATEGORY) && !Modules.premiumUnlocked) {
+                    unlockDestination = Modules.KILLAURA_CATEGORY;
                     ask(true);
                     return true;
                 }

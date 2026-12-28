@@ -431,3 +431,15 @@ Freecam, клавіша B (мультиплеєр)	Freecam, B key (multiplayer)	
 Час збереження цілі (тіки)	Target retention time (ticks)	Время удержания цели (тики)
 Кілаура (без наведення)	KillAura (no aiming)	Килаура (без наведения)
 Дальність кілаури	KillAura range	Дальность килауры
+Кілаура	KillAura	Килаура
+Дальність атаки	Attack range	Дальность атаки
+Пріоритет цілі	Target priority	Приоритет цели
+Найближча	Nearest	Ближайшая
+Найменше HP	Lowest HP	Наименьшее HP
+Ближче до прицілу	Closest to crosshair	Ближе к прицелу
+Режим атаки	Attack mode	Режим атаки
+Затримка зміни цілі (тіки)	Target switch delay (ticks)	Задержка смены цели (тики)
+Лише видимі цілі	Visible targets only	Только видимые цели
+Режим повороту	Rotation mode	Режим поворота
+Різкий	Instant	Резкий
+Плавний	Smooth	Плавный

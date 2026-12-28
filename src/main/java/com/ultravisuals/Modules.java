@@ -6,9 +6,10 @@ import java.util.List;
 public final class Modules {
     public static final List<Module> ALL = new ArrayList<>();
     public static final String PREMIUM = "Преміум";
+    public static final String KILLAURA_CATEGORY = "Кілаура";
     /** Set once the promo code has been entered; saved in the config. */
     public static boolean premiumUnlocked;
-    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум", "Налаштування"};
+    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум", KILLAURA_CATEGORY, "Налаштування"};
 
     public static final Module BLOCK = add(new Module("block", "Підсвітка блока", "Світ", true)
             .color(90, 200, 255).slider("width", "Товщина", 1, 8, 2.5f).slider("fill", "Заливка", 0, 120, 35).fx(0, 190, 90, 255));
@@ -164,11 +165,18 @@ public final class Modules {
 
     public static final Module AUTO_CRIT = add(new Module("auto_crit", "Тригербот (крит + звичайний удар)", PREMIUM, false)
             .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом")
-            .choice("attack_mode", "Тип удару", "Тільки крит", "Крит + звичайний")
-            .flag("killaura", "Кілаура (без наведення)", false)
-            .slider("aura_range", "Дальність кілаури", 2, 4.5f, 3.0f)
-            .flag("aura_players", "Гравці", true)
-            .flag("aura_mobs", "Моби", false));
+            .choice("attack_mode", "Тип удару", "Тільки крит", "Крит + звичайний"));
+
+    /** Separate Premium KillAura page; attack timing still respects Minecraft's vanilla cooldown. */
+    public static final Module KILLAURA = add(new Module("killaura", "KillAura", KILLAURA_CATEGORY, false)
+            .slider("range", "Дальність атаки", 2.5f, 4.5f, 3.2f)
+            .flag("players", "Гравці", true)
+            .flag("mobs", "Моби", false)
+            .choice("priority", "Пріоритет цілі", "Найближча", "Найменше HP", "Ближче до прицілу")
+            .choice("rotation", "Режим повороту", "Вимкнено", "Різкий", "Плавний").preset("rotation", 2)
+            .choice("attack_mode", "Режим атаки", "Крит + звичайний", "Тільки крит")
+            .slider("switch_delay", "Затримка зміни цілі (тіки)", 0, 8, 0)
+            .flag("visible_only", "Лише видимі цілі", true));
 
     public static final Module AIM_ASSIST = add(new Module("aim_assist", "Аім асист", PREMIUM, false)
             .slider("range", "Дальність", 2, 6, 4.5f)
@@ -241,7 +249,7 @@ public final class Modules {
     }
 
     public static boolean locked(Module m) {
-        return !premiumUnlocked && m.category.equals(PREMIUM);
+        return !premiumUnlocked && (m.category.equals(PREMIUM) || m.category.equals(KILLAURA_CATEGORY));
     }
 
     private static Module add(Module m) {

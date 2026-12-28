@@ -60,6 +60,17 @@ public final class Config {
             }
             for (Module m : Modules.ALL) {
                 Entry e = data.modules.get(m.id);
+                // Migrate the old KillAura options that used to live inside AutoCrit.
+                if (e == null && m == Modules.KILLAURA) {
+                    Entry legacy = data.modules.get("auto_crit");
+                    if (legacy != null && legacy.values != null) {
+                        e = new Entry();
+                        e.enabled = legacy.values.getOrDefault("killaura", 0f) > 0.5f;
+                        e.values.put("range", legacy.values.getOrDefault("aura_range", 3.0f));
+                        e.values.put("players", legacy.values.getOrDefault("aura_players", 1.0f));
+                        e.values.put("mobs", legacy.values.getOrDefault("aura_mobs", 0.0f));
+                    }
+                }
                 if (e == null) continue;
                 m.enabled = e.enabled;
                 m.key = e.key;
