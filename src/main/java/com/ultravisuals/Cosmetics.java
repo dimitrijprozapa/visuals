@@ -9,16 +9,17 @@ import java.util.List;
 /** Wings, hat and aura drawn as 3D geometry (third person only). */
 public final class Cosmetics {
     /** Maps flat wing coordinates (out, up, back) into the world, including the flap. */
-    private record Wing(Vec3 root, Vec3 side, Vec3 forward, double sign, double angle, double flex, float size) {
+    private record Wing(Vec3 root, Vec3 side, Vec3 upAxis, Vec3 depthAxis,
+                        double sign, double angle, double flex, float size) {
         Vec3 at(double out, double up, double back) {
             double bend = angle + flex * Math.max(0, out - 0.5);
             return root.add(side.scale(sign * out * Math.cos(bend) * size))
-                    .add(0, up * size, 0)
-                    .subtract(forward.scale((out * Math.sin(bend) + back) * size));
+                    .add(upAxis.scale(up * size))
+                    .subtract(depthAxis.scale((out * Math.sin(bend) + back) * size));
         }
 
         Vec3 normal() {
-            Vec3 n = at(1, 0, 0).subtract(at(0, 0, 0)).cross(new Vec3(0, 1, 0)).normalize();
+            Vec3 n = at(1, 0, 0).subtract(at(0, 0, 0)).cross(upAxis).normalize();
             return sign > 0 ? n : n.scale(-1);
         }
     }
@@ -28,14 +29,21 @@ public final class Cosmetics {
         double yaw = Math.toRadians(p.getPreciseBodyRotation(partial));
         Vec3 forward = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
         Vec3 side = new Vec3(-forward.z, 0, forward.x);
+        // While swimming, the player's torso is horizontal. Rotate the wing
+        // basis with it so the wings stay attached to the back instead of
+        // appearing down by the legs.
+        boolean swimming = p.isVisuallySwimming();
+        Vec3 upAxis = swimming ? forward : new Vec3(0, 1, 0);
+        Vec3 depthAxis = swimming ? new Vec3(0, -1, 0) : forward;
         Vec3 root = p.getPosition(partial)
-                .add(0, p.getBbHeight() * 0.72 + m.get("height"), 0)
-                .subtract(forward.scale(m.get("back")));
+                .add(0, p.getBbHeight() * (swimming ? 0.48 : 0.72) + m.get("height"), 0)
+                .subtract(depthAxis.scale(m.get("back")));
         float beat = Art.time() * 3.6f * m.get("speed");
         double angle = Math.toRadians(m.get("spread")) + Math.sin(beat) * m.get("flap");
         double flex = Math.sin(beat - 1.1) * m.get("flap") * 0.7;
         for (int s = -1; s <= 1; s += 2) {
-            Wing w = new Wing(root.add(side.scale(s * 0.1)), side, forward, s, angle, flex, m.get("size"));
+            Wing w = new Wing(root.add(side.scale(s * 0.1)), side, upAxis, depthAxis,
+                    s, angle, flex, m.get("size"));
             switch (m.pick("style")) {
                 case 1 -> demon(w, m);
                 case 2 -> butterfly(w, m);
