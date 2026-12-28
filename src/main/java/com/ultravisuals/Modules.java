@@ -164,7 +164,11 @@ public final class Modules {
 
     public static final Module AUTO_CRIT = add(new Module("auto_crit", "Тригербот (крит + звичайний удар)", PREMIUM, false)
             .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом")
-            .choice("attack_mode", "Тип удару", "Тільки крит", "Крит + звичайний"));
+            .choice("attack_mode", "Тип удару", "Тільки крит", "Крит + звичайний")
+            .flag("killaura", "Кілаура (без наведення)", false)
+            .slider("aura_range", "Дальність кілаури", 2, 4.5f, 3.0f)
+            .flag("aura_players", "Гравці", true)
+            .flag("aura_mobs", "Моби", false));
 
     public static final Module AIM_ASSIST = add(new Module("aim_assist", "Аім асист", PREMIUM, false)
             .slider("range", "Дальність", 2, 6, 4.5f)

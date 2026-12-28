@@ -15,6 +15,11 @@ public final class AutoCrit {
     private static boolean restoreSprintNextTick;
     private static boolean waitingForCriticalSprintStop;
     private static LivingEntity sprintStopTarget;
+    private static boolean serverSprintStoppedForCurrentAttack;
+
+    static boolean serverSprintStoppedForCurrentAttack() {
+        return serverSprintStoppedForCurrentAttack;
+    }
 
     static void tick(Minecraft client) {
         Module module = Modules.AUTO_CRIT;
@@ -47,14 +52,27 @@ public final class AutoCrit {
             return;
         }
 
-        if (!(client.hitResult instanceof EntityHitResult hit)
-                || !(hit.getEntity() instanceof LivingEntity target) || !target.isAlive()) {
+        // Optional KillAura: select the nearest allowed visible target in range,
+        // without requiring the crosshair to be over that entity. When disabled,
+        // retain the original crosshair-based triggerbot behavior.
+        boolean killAura = module.on("killaura");
+        LivingEntity target;
+        if (killAura) {
+            target = findAuraTarget(client, player, module);
+        } else if (client.hitResult instanceof EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity living) {
+            target = living;
+        } else {
+            target = null;
+        }
+        if (target == null || !target.isAlive()) {
             cancelPendingSprintStop(player);
             return;
         }
 
-        // Mode 0: mobs only. Mode 1: any living entity under the crosshair.
-        if (module.pick("targets") == 0 && !(target instanceof Mob)) {
+        // Original triggerbot filter applies only to crosshair mode. KillAura
+        // has its own explicit player/mob switches below.
+        if (!killAura && module.pick("targets") == 0 && !(target instanceof Mob)) {
             cancelPendingSprintStop(player);
             return;
         }
@@ -101,7 +119,12 @@ public final class AutoCrit {
 
             // The critical window and target are checked again on this tick.
             // Only this branch can attack in critical-only mode.
-            client.gameMode.attack(player, target);
+            serverSprintStoppedForCurrentAttack = true;
+            try {
+                client.gameMode.attack(player, target);
+            } finally {
+                serverSprintStoppedForCurrentAttack = false;
+            }
             player.swing(InteractionHand.MAIN_HAND);
             attackSentThisCharge = true;
             waitingForCriticalSprintStop = false;
@@ -119,10 +142,47 @@ public final class AutoCrit {
         if (charge < 1.0f || attackSentThisCharge) return;
 
         if (sprinting) sendSprintCommand(player, ServerboundPlayerCommandPacket.Action.STOP_SPRINTING);
-        client.gameMode.attack(player, target);
+        serverSprintStoppedForCurrentAttack = sprinting;
+        try {
+            client.gameMode.attack(player, target);
+        } finally {
+            serverSprintStoppedForCurrentAttack = false;
+        }
         player.swing(InteractionHand.MAIN_HAND);
         if (sprinting) sendSprintCommand(player, ServerboundPlayerCommandPacket.Action.START_SPRINTING);
         attackSentThisCharge = true;
+    }
+
+
+    private static LivingEntity findAuraTarget(Minecraft client, LocalPlayer player, Module module) {
+        double range = module.get("aura_range");
+        double rangeSqr = range * range;
+        LivingEntity best = null;
+        double bestDistance = Double.MAX_VALUE;
+
+        for (var raw : client.level.entitiesForRendering()) {
+            if (!(raw instanceof LivingEntity candidate) || candidate == player
+                    || !candidate.isAlive() || candidate.isSpectator() || candidate.isInvisible()) {
+                continue;
+            }
+            if (candidate instanceof Player) {
+                if (!module.on("aura_players")) continue;
+                if (AutoTpa.isFriend(candidate.getName().getString())) continue;
+            } else if (candidate instanceof Mob) {
+                if (!module.on("aura_mobs")) continue;
+            } else {
+                continue;
+            }
+
+            double distance = player.distanceToSqr(candidate);
+            if (distance > rangeSqr || distance >= bestDistance) continue;
+            // Do not swing through blocks or target entities that are hidden
+            // from the local player on multiplayer servers.
+            if (!player.hasLineOfSight(candidate)) continue;
+            best = candidate;
+            bestDistance = distance;
+        }
+        return best;
     }
 
     private static void cancelPendingSprintStop(LocalPlayer player) {
@@ -146,6 +206,7 @@ public final class AutoCrit {
         restoreSprintNextTick = false;
         waitingForCriticalSprintStop = false;
         sprintStopTarget = null;
+        serverSprintStoppedForCurrentAttack = false;
     }
 
     private AutoCrit() {}

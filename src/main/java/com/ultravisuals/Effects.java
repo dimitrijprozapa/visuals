@@ -41,6 +41,33 @@ public final class Effects {
     private static ClientLevel lastLevel;
     private static boolean wasOnGround;
     private static int lastHurt;
+    private static final ArrayDeque<PendingHit> PENDING_HITS = new ArrayDeque<>();
+
+    /** A local attack is only a request; visuals wait for the server's response. */
+    private static final class PendingHit {
+        final LivingEntity target;
+        final float healthBefore;
+        final float absorptionBefore;
+        final int hurtTimeBefore;
+        final boolean charged;
+        final boolean criticalCandidate;
+        int age;
+        int confirmedAt = -1;
+
+        PendingHit(LivingEntity target, LocalPlayer player) {
+            this.target = target;
+            this.healthBefore = target.getHealth();
+            this.absorptionBefore = target.getAbsorptionAmount();
+            this.hurtTimeBefore = target.hurtTime;
+            this.charged = player.getAttackStrengthScale(0.5f) > 0.9f;
+            boolean sprintStoppedForThisAttack = !player.isSprinting()
+                    || AutoCrit.serverSprintStoppedForCurrentAttack();
+            this.criticalCandidate = charged && player.fallDistance > 0.0f
+                    && !player.onGround() && player.getDeltaMovement().y < -0.01
+                    && !player.onClimbable() && !player.isInWater()
+                    && !player.isPassenger() && sprintStoppedForThisAttack;
+        }
+    }
 
     static void tick(Minecraft client) {
         LocalPlayer player = client.player;
@@ -51,9 +78,12 @@ public final class Effects {
             damageFlash = 0;
             hitMarker = 0;
             lastHurt = 0;
+            PENDING_HITS.clear();
             lastLevel = level;
         }
         if (player == null || level == null || client.isPaused()) return;
+
+        processPendingHits(client);
 
         for (Iterator<Ring> it = RINGS.iterator(); it.hasNext(); ) {
             if (++it.next().age >= RING_LIFE) it.remove();
@@ -132,27 +162,57 @@ public final class Effects {
 
     static void attack(Minecraft client, Entity target) {
         LocalPlayer player = client.player;
-        ClientLevel level = client.level;
-        if (player == null || level == null || !(target instanceof LivingEntity)) return;
-        // Visual estimate of a vanilla critical hit; the server stays authoritative.
-        boolean charged = player.getAttackStrengthScale(0.5f) > 0.9f;
-        boolean crit = charged && player.fallDistance > 0
-                && !player.onGround() && !player.onClimbable() && !player.isInWater()
-                && !player.isPassenger() && !player.isSprinting();
-        // The mark at the crosshair does not depend on the 3D effects being on.
-        hitKind = !charged ? 0 : crit ? 2 : 1;
+        if (player == null || client.level == null || !(target instanceof LivingEntity living)) return;
+
+        // AttackEntityCallback runs before the server has accepted the attack.
+        // Queue a snapshot and wait for server-driven hurt/health updates instead
+        // of predicting a hit (or a critical) from local movement alone.
+        if (PENDING_HITS.size() >= 12) PENDING_HITS.pollFirst();
+        PENDING_HITS.addLast(new PendingHit(living, player));
+    }
+
+    private static void processPendingHits(Minecraft client) {
+        for (Iterator<PendingHit> it = PENDING_HITS.iterator(); it.hasNext(); ) {
+            PendingHit hit = it.next();
+            hit.age++;
+
+            if (hit.confirmedAt < 0) {
+                boolean hurtAnimation = hit.target.hurtTime > hit.hurtTimeBefore;
+                boolean healthChanged = hit.target.getHealth() < hit.healthBefore - 0.001f
+                        || hit.target.getAbsorptionAmount() < hit.absorptionBefore - 0.001f;
+                if (hurtAnimation || healthChanged) hit.confirmedAt = hit.age;
+            }
+
+            // Only synchronized target damage/hurt updates confirm the hit.
+            // The vanilla client can predict crit particles for rejected PvP
+            // attacks, so particles are deliberately not used as confirmation.
+            if (hit.confirmedAt >= 0 && hit.age - hit.confirmedAt >= 2) {
+                showConfirmedHit(client, hit.target, hit.charged, hit.criticalCandidate);
+                it.remove();
+            } else if (hit.age > 8 && hit.confirmedAt < 0) {
+                // No server confirmation: miss, blocked hit, or rejected attack.
+                it.remove();
+            }
+        }
+    }
+
+    private static void showConfirmedHit(Minecraft client, LivingEntity target,
+                                         boolean charged, boolean critical) {
+        if (client.level == null) return;
+        hitKind = !charged ? 0 : critical ? 2 : 1;
         hitMarker = hitKind == 2 ? 12 : 9;
-        Module style = crit && Modules.CRIT.enabled ? Modules.CRIT : Modules.HIT;
+        boolean criticalVisual = critical && Modules.CRIT.enabled;
+        Module style = criticalVisual ? Modules.CRIT : Modules.HIT;
         if (!style.enabled) return;
+
         Vec3 c = target.position().add(0, target.getBbHeight() * 0.6, 0);
-        if (!charged) { // weak hit: only a small grey wave, no sparks
+        if (!charged) {
             Sparks.shockwave(c, 0xE0B8C0CC, 0.7f);
             return;
         }
-        ring(c, target.getBbWidth() + (style == Modules.CRIT ? 0.8f : 0.3f), style);
-        boolean critical = style == Modules.CRIT;
-        Sparks.impact(c, style, (int) style.get("count"), critical ? 1.3f : 0.8f, critical);
-        if (critical) {
+        ring(c, target.getBbWidth() + (criticalVisual ? 0.8f : 0.3f), style);
+        Sparks.impact(c, style, (int) style.get("count"), criticalVisual ? 1.3f : 0.8f, criticalVisual);
+        if (criticalVisual) {
             Sparks.shockwave(target.position().add(0, 0.05, 0), Art.color(style, 0), 2);
         }
     }
