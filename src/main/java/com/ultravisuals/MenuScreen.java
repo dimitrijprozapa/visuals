@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class MenuScreen extends Screen {
-    private static final int W = 420, H = 250, ROW = 19;
+    private static final int W = 420, H = 230, ROW = 19;
     private static String category = Modules.CATEGORIES[0];
 
     private final Map<Module, Float> knobs = new HashMap<>();
@@ -21,7 +21,6 @@ public final class MenuScreen extends Screen {
     private static final String PROMO = "?!mine!?";
     private EditBox search, promo;
     private boolean asking, wrongCode;
-    private String unlockDestination = Modules.PREMIUM;
     private String query = "";
     private Module selected, binding;
     private Module.Setting dragging;
@@ -41,6 +40,8 @@ public final class MenuScreen extends Screen {
 
     public MenuScreen() {
         super(Component.literal("UltraVisuals"));
+        // Every visit to the premium tab goes through its window again.
+        if (category.equals(Modules.PREMIUM)) category = Modules.CATEGORIES[0];
     }
 
     @Override
@@ -89,7 +90,7 @@ public final class MenuScreen extends Screen {
         Modules.premiumUnlocked = true;
         Config.save();
         ask(false);
-        category = unlockDestination;
+        category = Modules.PREMIUM;
         search.setValue("");
         selected = null;
         listScroll = 0;
@@ -112,16 +113,11 @@ public final class MenuScreen extends Screen {
         }
     }
 
-    private List<String> sidebarCategories() {
-        return java.util.Arrays.asList(Modules.CATEGORIES);
-    }
-
     private List<Module> shown() {
         String q = query.trim().toLowerCase(java.util.Locale.ROOT);
         return Modules.ALL.stream()
                 .filter(m -> !Modules.locked(m))
-                .filter(m -> q.isEmpty()
-                        ? m.category.equals(category)
+                .filter(m -> q.isEmpty() ? m.category.equals(category)
                         : Lang.t(m.name).toLowerCase(java.util.Locale.ROOT).contains(q))
                 .toList();
     }
@@ -163,7 +159,7 @@ public final class MenuScreen extends Screen {
 
         g.text(font, "UltraVisuals", left + 10, top + 12, accent);
         int cy = top + 32;
-        for (String c : sidebarCategories()) {
+        for (String c : Modules.CATEGORIES) {
             boolean active = c.equals(category) && query.isEmpty();
             boolean hover = in(mouseX, mouseY, left + 6, cy, 80, ROW);
             if (active || hover) Hud.round(g, left + 6, cy, 80, ROW - 2, active ? 0xFF2A2A44 : 0xFF1C1C2C);
@@ -281,10 +277,9 @@ public final class MenuScreen extends Screen {
             }
         }
         int cy = top + 32;
-        for (String c : sidebarCategories()) {
+        for (String c : Modules.CATEGORIES) {
             if (in(mx, my, left + 6, cy, 80, ROW)) {
-                if (c.equals(Modules.PREMIUM) && !Modules.premiumUnlocked) {
-                    unlockDestination = Modules.PREMIUM;
+                if (c.equals(Modules.PREMIUM) && (!category.equals(c) || !query.isEmpty())) {
                     ask(true);
                     return true;
                 }
