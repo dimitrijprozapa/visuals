@@ -1,11 +1,8 @@
 package com.ultravisuals;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -18,31 +15,48 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * ReallyWorld convenience joiner.
- * Connects to the public lobby, waits for the player to finish any manual login/check,
- * opens the lobby compass, and selects the requested Grief entry from the server menus.
- * It never enters passwords, handles captcha pages, or bypasses server checks.
+ * ReallyWorld lobby join helper.
+ * Starts from the lobby, opens the compass selector, and repeatedly clicks only the
+ * configured Grief entry using normal container input. It does not send raw packets,
+ * enter passwords, solve captchas, or bypass rank/access checks.
  */
 public final class AutoJoiner {
-    private static final String HOST = "mc.reallyworld.me";
+    // Official ReallyWorld primary address and published TCPShield alternative.
+    private static final String[] REALLYWORLD_HOSTS = {
+            "mc.reallyworld.me",
+            "tcpshield.reallyworld.me"
+    };
     private static final Pattern NUMBER_AFTER_GRIEF = Pattern.compile("(?:гриф[а-яё]*|grief[a-z]*)\\s*(?:№|#)?\\s*0*(\\d+)");
     private static final Pattern NUMBER_BEFORE_GRIEF = Pattern.compile("0*(\\d+)\\s*(?:гриф[а-яё]*|grief[a-z]*)");
 
     private enum Stage {
         IDLE,
-        CONNECTING,
         WAIT_COMPASS,
         WAIT_FIRST_MENU,
         WAIT_GRIEF_LIST,
+        WAIT_JOIN_RESULT,
+        RETRY_WAIT,
         DONE,
         FAILED
     }
 
+    private enum JoinResult { NONE, SERVER_FULL, RANK_REQUIRED }
+
+    // Repeats ordinary menu clicks at up to 10 clicks per second.
+    // It never sends handcrafted packets or clicks any other server-menu item.
+    private static final int JOIN_CLICK_INTERVAL_TICKS = 2;
+    private static final int MENU_REOPEN_DELAY_TICKS = 40; // 2 seconds if a failed click closes the menu
+    private static final int RETRY_DELAY_TICKS = 10; // short pause after an explicit "server full" response
+
     private static Stage stage = Stage.IDLE;
     private static int stageTicks;
     private static int lastMenuId = -1;
+    private static net.minecraft.client.multiplayer.ClientLevel joinStartLevel;
+    private static String joinStartDimension = "";
     private static String lastMenuFingerprint = "";
     private static boolean announcedWrongServer;
+    private static volatile JoinResult pendingJoinResult = JoinResult.NONE;
+    private static int joinAttempts;
 
     public static void tick(Minecraft client) {
         Module module = Modules.AUTO_JOINER;
@@ -61,20 +75,44 @@ public final class AutoJoiner {
                     announceWrongServer(client);
                     return;
                 }
-            } else if (client.gui.screen() instanceof TitleScreen) {
-                connect(client);
-                return;
             } else {
-                return; // Wait until the main menu is visible; never interrupt another screen.
+                announceWrongServer(client);
+                return; // AutoJoiner is intentionally started from the ReallyWorld lobby only.
             }
         }
 
         if (stage == Stage.DONE || stage == Stage.FAILED) return;
         stageTicks++;
 
+        // Server feedback is handled on the client tick, not in the packet callback.
+        JoinResult result = pendingJoinResult;
+        if (stage == Stage.WAIT_JOIN_RESULT && result != JoinResult.NONE) {
+            pendingJoinResult = JoinResult.NONE;
+            if (result == JoinResult.RANK_REQUIRED) {
+                fail(client, Lang.t("Сервер прямо повідомив, що цей гриф доступний лише з окремим рангом. AutoJoiner зупинено."));
+                return;
+            }
+            // If the selector is still open, keep clicking the same selected Grief.
+            // If the server closed it, reopen the compass and navigate to that same number.
+            if (!(client.gui.screen() instanceof AbstractContainerScreen<?>)) {
+                scheduleRetry(client);
+                return;
+            }
+        }
+
+        // A backend transfer normally replaces the ClientLevel. That is our success signal;
+        // merely closing the selector is not treated as success because full servers can do that too.
+        if (stage == Stage.WAIT_JOIN_RESULT && client.level != null && joinStartLevel != null
+                && (client.level != joinStartLevel
+                || !String.valueOf(client.level.dimension()).equals(joinStartDimension))) {
+            stage = Stage.DONE;
+            tell(client, Lang.t("AutoJoiner: схоже, перехід на вибраний гриф виконано."));
+            return;
+        }
+
         if (client.player == null) {
-            if (stage == Stage.CONNECTING && stageTicks > 900) {
-                fail(client, Lang.t("Не вдалося підключитися до ReallyWorld. Перевір версію Minecraft та адресу сервера."));
+            if (stage == Stage.RETRY_WAIT && stageTicks > RETRY_DELAY_TICKS + 300) {
+                fail(client, Lang.t("Після відмови сервера гравець від'єднався. Повторну спробу зупинено."));
             }
             return;
         }
@@ -83,10 +121,38 @@ public final class AutoJoiner {
             announceWrongServer(client);
             return;
         }
-        if (stage == Stage.CONNECTING) {
+        if (stage == Stage.RETRY_WAIT) {
+            if (stageTicks < RETRY_DELAY_TICKS) return;
+            if (client.gui.screen() instanceof AbstractContainerScreen<?>) {
+                client.gui.setScreen(null);
+            } else if (client.gui.screen() != null) {
+                return; // Never take over chat, settings, or another player's open screen.
+            }
             stage = Stage.WAIT_COMPASS;
             stageTicks = 0;
-            tell(client, Lang.t("AutoJoiner: підключено до лобі. Якщо сервер просить /login або перевірку — заверши їх вручну."));
+            tell(client, Lang.t("AutoJoiner: повторно відкриваю меню тільки для грифа №")
+                    + Math.round(Modules.AUTO_JOINER.get("grief")) + Lang.t("…"));
+            return;
+        }
+
+        if (stage == Stage.WAIT_JOIN_RESULT) {
+            if (client.gui.screen() instanceof AbstractContainerScreen<?>) {
+                // Spam only the exact configured Grief entry through the normal container-click API.
+                // Never click a guessed slot or send handcrafted server packets.
+                if (stageTicks % JOIN_CLICK_INTERVAL_TICKS == 0) {
+                    clickConfiguredGriefInOpenMenu(client);
+                }
+            } else if (client.gui.screen() == null && stageTicks >= MENU_REOPEN_DELAY_TICKS) {
+                // Some menu plugins close the selector after every failed attempt. Return to the
+                // lobby compass, reopen the selector, and choose the same configured Grief again.
+                stage = Stage.WAIT_COMPASS;
+                stageTicks = 0;
+                lastMenuId = -1;
+                lastMenuFingerprint = "";
+                tell(client, Lang.t("AutoJoiner: меню закрилося без переходу. Повторюю вибір грифа №")
+                        + Math.round(Modules.AUTO_JOINER.get("grief")) + Lang.t("…"));
+            }
+            return;
         }
 
         if (stage == Stage.WAIT_COMPASS) {
@@ -119,21 +185,27 @@ public final class AutoJoiner {
         }
     }
 
-    private static void connect(Minecraft client) {
-        ServerData data = new ServerData("ReallyWorld", HOST, ServerData.Type.OTHER);
-        ServerAddress address = ServerAddress.parseString(HOST);
-        stage = Stage.CONNECTING;
-        stageTicks = 0;
-        lastMenuId = -1;
-        lastMenuFingerprint = "";
-        ConnectScreen.startConnecting(client.gui.screen(), client, address, data, false, null);
-    }
-
     private static boolean isReallyWorld(Minecraft client) {
         ServerData server = client.getCurrentServer();
         if (server == null || server.ip == null) return false;
-        String ip = server.ip.trim().toLowerCase(Locale.ROOT);
-        return ip.equals(HOST) || ip.equals(HOST + ":25565");
+
+        String address = server.ip.trim().toLowerCase(Locale.ROOT);
+        // ServerData.ip may include an explicit port. Compare the host only,
+        // while keeping the accepted domains restricted to ReallyWorld's
+        // published addresses.
+        int firstColon = address.indexOf(':');
+        int lastColon = address.lastIndexOf(':');
+        if (firstColon >= 0 && firstColon == lastColon) {
+            address = address.substring(0, lastColon);
+        }
+        while (address.endsWith(".")) {
+            address = address.substring(0, address.length() - 1);
+        }
+
+        for (String host : REALLYWORLD_HOSTS) {
+            if (address.equals(host)) return true;
+        }
+        return false;
     }
 
     private static void openCompass(Minecraft client) {
@@ -169,7 +241,7 @@ public final class AutoJoiner {
             if (number != null) {
                 if (number != wanted) continue;
                 click(client, menu, slot);
-                finish(client, wanted);
+                waitForJoinResult(client, wanted);
                 return;
             }
 
@@ -190,7 +262,7 @@ public final class AutoJoiner {
                 String label = normalize(slot.getItem().getHoverName().getString());
                 if (isBareNumber(label, wanted)) {
                     click(client, menu, slot);
-                    finish(client, wanted);
+                    waitForJoinResult(client, wanted);
                     return;
                 }
             }
@@ -216,12 +288,12 @@ public final class AutoJoiner {
             Integer number = griefNumber(label);
             if (number != null && number == wanted) {
                 click(client, menu, slot);
-                finish(client, wanted);
+                waitForJoinResult(client, wanted);
                 return;
             }
             if (containsGrief(title) && isBareNumber(label, wanted)) {
                 click(client, menu, slot);
-                finish(client, wanted);
+                waitForJoinResult(client, wanted);
                 return;
             }
         }
@@ -282,10 +354,108 @@ public final class AutoJoiner {
         return result.toString();
     }
 
-    private static void finish(Minecraft client, int grief) {
-        stage = Stage.DONE;
+    private static void waitForJoinResult(Minecraft client, int grief) {
+        stage = Stage.WAIT_JOIN_RESULT;
         stageTicks = 0;
-        tell(client, Lang.t("AutoJoiner: надіслав вибір грифа №") + grief + Lang.t(". Очікую перехід сервера."));
+        pendingJoinResult = JoinResult.NONE;
+        joinAttempts++;
+        joinStartLevel = client.level;
+        joinStartDimension = client.level == null ? "" : String.valueOf(client.level.dimension());
+        tell(client, Lang.t("AutoJoiner: перша спроба входу на гриф №") + grief
+                + Lang.t(". Якщо меню залишиться відкритим, повторюватиму натискання на цей самий пункт."));
+    }
+
+    /** Called for normal server/game messages. It only reacts to explicit full-server or rank-denial feedback. */
+    public static void message(String message) {
+        if (stage != Stage.WAIT_JOIN_RESULT || message == null || message.isBlank()) return;
+        String text = normalize(message);
+        if (isRankRestriction(text)) {
+            pendingJoinResult = JoinResult.RANK_REQUIRED;
+        } else if (isServerFull(text)) {
+            pendingJoinResult = JoinResult.SERVER_FULL;
+        }
+    }
+
+    private static boolean isServerFull(String text) {
+        return text.contains("переполн")
+                || text.contains("сервер заполнен")
+                || text.contains("заполнен")
+                || text.contains("заповнен")
+                || text.contains("максимальное количество игроков")
+                || text.contains("max players")
+                || text.contains("нет свободных мест")
+                || text.contains("нет свободных слотов")
+                || text.contains("все места заняты")
+                || text.contains("мест нет")
+                || text.contains("нет мест")
+                || text.contains("слотов нет")
+                || text.contains("лимит игроков")
+                || text.contains("слишком много игроков")
+                || text.contains("сервер занят")
+                || text.contains("server is full")
+                || text.contains("server full")
+                || text.contains("no free slots")
+                || text.contains("no available slots")
+                || text.contains("too many players")
+                || text.contains("try again later")
+                || text.contains("сервер переповнен")
+                || text.contains("немає вільних місць")
+                || text.contains("немає місць")
+                || text.contains("усі місця зайняті")
+                || text.contains("ліміт гравців")
+                || text.contains("забагато гравців")
+                || text.contains("сервер зайнятий");
+    }
+
+    private static boolean isRankRestriction(String text) {
+        // Do not stop merely because the message mentions Emperor/Imperator priority.
+        // Lower-ranked users may still enter when the server accepts a normal lobby click.
+        return text.contains("requires emperor rank")
+                || text.contains("rank required")
+                || text.contains("требуется ранг для входа")
+                || text.contains("требуется привилегия для входа")
+                || text.contains("нужна привилегия для входа")
+                || text.contains("доступ только для обладателей")
+                || text.contains("доступ только для игроков с рангом")
+                || text.contains("недостаточно прав")
+                || text.contains("доступ запрещен")
+                || text.contains("недостатньо прав")
+                || text.contains("доступ заборонено");
+    }
+
+    /** Re-clicks only the visible menu entry that exactly matches the configured Grief number. */
+    private static void clickConfiguredGriefInOpenMenu(Minecraft client) {
+        if (client.player == null || client.gameMode == null
+                || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
+        AbstractContainerMenu menu = client.player.containerMenu;
+        if (menu.containerId == 0) return;
+
+        int wanted = Math.round(Modules.AUTO_JOINER.get("grief"));
+        String title = normalize(screen.getTitle().getString());
+        int visibleSlots = serverMenuSlotCount(menu);
+        for (int slotIndex = 0; slotIndex < visibleSlots; slotIndex++) {
+            Slot slot = menu.slots.get(slotIndex);
+            if (slot == null || slot.getItem().isEmpty()) continue;
+            String label = normalize(slot.getItem().getHoverName().getString());
+            Integer number = griefNumber(label);
+            boolean exactNamedGrief = number != null && number == wanted;
+            boolean exactNumberInGriefMenu = containsGrief(title) && isBareNumber(label, wanted);
+            if (exactNamedGrief || exactNumberInGriefMenu) {
+                click(client, menu, slot);
+                return;
+            }
+        }
+    }
+
+    private static void scheduleRetry(Minecraft client) {
+        stage = Stage.RETRY_WAIT;
+        stageTicks = 0;
+        lastMenuId = -1;
+        lastMenuFingerprint = "";
+        if (client.gui.screen() instanceof AbstractContainerScreen<?>) {
+            client.gui.setScreen(null);
+        }
+        tell(client, Lang.t("AutoJoiner: сервер не прийняв спробу; повторюю вибір того самого грифа."));
     }
 
     private static void fail(Minecraft client, String message) {
@@ -301,7 +471,7 @@ public final class AutoJoiner {
     private static void announceWrongServer(Minecraft client) {
         if (announcedWrongServer) return;
         announcedWrongServer = true;
-        tell(client, Lang.t("AutoJoiner працює з головного меню або в лобі ReallyWorld (mc.reallyworld.me)."));
+        tell(client, Lang.t("AutoJoiner потрібно вмикати вже в лобі ReallyWorld (mc.reallyworld.me / tcpshield.reallyworld.me)."));
     }
 
     private static void reset() {
@@ -310,6 +480,10 @@ public final class AutoJoiner {
         lastMenuId = -1;
         lastMenuFingerprint = "";
         announcedWrongServer = false;
+        pendingJoinResult = JoinResult.NONE;
+        joinAttempts = 0;
+        joinStartLevel = null;
+        joinStartDimension = "";
     }
 
     private AutoJoiner() {

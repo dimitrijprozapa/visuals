@@ -55,6 +55,7 @@ public final class UltraVisuals implements ClientModInitializer {
         ClientSendMessageEvents.ALLOW_CHAT.register(message -> !Profiles.chat(message));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) AutoTpa.message(message.getString());
+            AutoJoiner.message(message.getString());
         });
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, delta) -> {
             if (Modules.CROSSHAIR.enabled) Extras.crosshair(g);

@@ -455,3 +455,21 @@ AutoJoiner: підключено до лобі. Якщо сервер проси
 AutoJoiner: надіслав вибір грифа №	AutoJoiner: selected Grief #	AutoJoiner: отправлен выбор грифа №
 . Очікую перехід сервера.	. Waiting for the server to transfer you.	. Ожидаю переход сервера.
 AutoJoiner працює з головного меню або в лобі ReallyWorld (mc.reallyworld.me).	AutoJoiner runs from the main menu or the ReallyWorld lobby (mc.reallyworld.me).	AutoJoiner работает из главного меню или в лобби ReallyWorld (mc.reallyworld.me).
+Сервер вимагає окрему привілею або ранг. AutoJoiner зупинено; обмеження доступу не обходиться.	Server requires a separate privilege or rank. AutoJoiner stopped; it does not bypass access restrictions.	Сервер требует отдельную привилегию или ранг. AutoJoiner остановлен; ограничения доступа не обходятся.
+Після відмови сервера гравець від'єднався. Повторну спробу зупинено.	The player disconnected after the server refusal. Retry stopped.	После отказа сервера игрок отключился. Повторная попытка остановлена.
+Закрий інше відкрите меню, щоб AutoJoiner міг повторити спробу.	Close the other open menu so AutoJoiner can retry.	Закрой другое открытое меню, чтобы AutoJoiner мог повторить попытку.
+AutoJoiner: повторюю звичайну спробу входу на гриф №	AutoJoiner: retrying the normal join attempt for Grief #	AutoJoiner: повторяю обычную попытку входа на гриф №
+…	…	…
+AutoJoiner: сервер не повідомив про переповнення або відмову за час очікування. Автоповтори зупинено.	AutoJoiner: the server did not report a full server or denial before the timeout. Automatic retries stopped.	AutoJoiner: сервер не сообщил о переполнении или отказе за время ожидания. Автоповторы остановлены.
+AutoJoiner: спроба №	AutoJoiner: attempt #	AutoJoiner: попытка №
+ — запит на вхід до грифа №	 — join request sent for Grief #	 — запрос на вход на гриф №
+ надіслано. Якщо сервер повідомить, що місць немає, повторю спробу через 5 секунд.	 sent. If the server reports no slots, I will retry in 5 seconds.	 отправлен. Если сервер сообщит, что мест нет, повторю попытку через 5 секунд.
+AutoJoiner: гриф зараз заповнений. Повторю спробу через 5 секунд; обраний номер не змінюватиму.	AutoJoiner: the Grief server is full. I will retry in 5 seconds and keep the selected number.	AutoJoiner: гриф сейчас заполнен. Повторю попытку через 5 секунд; выбранный номер не изменю.
+AutoJoiner: схоже, перехід на вибраний гриф виконано.	AutoJoiner: the transfer to the selected Grief appears to be complete.	AutoJoiner: похоже, переход на выбранный гриф выполнен.
+AutoJoiner: повторно відкриваю меню тільки для грифа №	AutoJoiner: reopening the menu for Grief # only	AutoJoiner: повторно открываю меню только для грифа №
+AutoJoiner: меню закрилося без переходу. Повторюю вибір грифа №	AutoJoiner: the menu closed without a transfer. Selecting Grief # again	AutoJoiner: меню закрылось без перехода. Повторяю выбор грифа №
+AutoJoiner: перша спроба входу на гриф №	AutoJoiner: first join attempt for Grief #	AutoJoiner: первая попытка входа на гриф №
+. Якщо меню залишиться відкритим, повторюватиму натискання на цей самий пункт.	. If the menu stays open, I will keep clicking this same entry.	. Если меню останется открытым, я продолжу нажимать на этот же пункт.
+AutoJoiner: сервер не прийняв спробу; повторюю вибір того самого грифа.	AutoJoiner: the server did not accept the attempt; selecting the same Grief again.	AutoJoiner: сервер не принял попытку; повторяю выбор того же грифа.
+AutoJoiner потрібно вмикати вже в лобі ReallyWorld (mc.reallyworld.me / tcpshield.reallyworld.me).	Enable AutoJoiner after you are already in the ReallyWorld lobby (mc.reallyworld.me / tcpshield.reallyworld.me).	AutoJoiner нужно включать уже в лобби ReallyWorld (mc.reallyworld.me / tcpshield.reallyworld.me).
+Сервер прямо повідомив, що цей гриф доступний лише з окремим рангом. AutoJoiner зупинено.	The server explicitly stated that this Grief requires a specific rank. AutoJoiner has stopped.	Сервер прямо сообщил, что этот гриф доступен только с определённым рангом. AutoJoiner остановлен.
