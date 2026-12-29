@@ -99,7 +99,7 @@ public final class Modules {
             .flag("diamond", "Алмази та уламки", true).flag("emerald", "Смарагди", true)
             .flag("gold", "Золото", false).flag("iron", "Залізо", false)
             .slider("radius", "Радіус", 8, 32, 20));
-    public static final Module CHESTS = add(new Module("chests", "Пошук скринь (одиночна)", PREMIUM, false)
+    public static final Module CHESTS = add(new Module("chests", "Пошук скринь", PREMIUM, false)
             .slider("range", "Дальність (блоки)", 8, 1000, 256).slider("limit", "Макс. кількість", 10, 500, 150)
             .choice("style", "Вигляд", "Скляний куб", "Кутики", "Кристал", "Лише рамка")
             .color(255, 170, 40).slider("width", "Товщина", 1, 8, 3).slider("fill", "Заливка", 0, 160, 60)

@@ -63,17 +63,23 @@ public final class Finder {
         ticks++;
         if (player.isDeadOrDying()) death = player.position();
 
-        if (!Targets.throughWalls(client)) {
+        // Ores and dark spawn spots are deliberately singleplayer-only because they
+        // inspect ordinary world blocks through walls. Chest ESP is different: on a
+        // server it only uses block entities already synchronized to this client.
+        boolean localXray = Targets.throughWalls(client);
+        if (!localXray) {
             found.clear();
             DARK.clear();
-            CHESTS.clear();
-            return;
         }
+
+        // Do not gate this scan on singleplayer. Multiplayer clients can identify
+        // only containers in chunks/block-entity data that the server has sent.
         if (!Modules.CHESTS.enabled) CHESTS.clear();
         else if (ticks % 5 == 0) scanChests(level, player);
-        if (Modules.ORES.enabled) scan(level, player);
+
+        if (localXray && Modules.ORES.enabled) scan(level, player);
         else found.clear();
-        if (!Modules.LIGHT.enabled) DARK.clear();
+        if (!localXray || !Modules.LIGHT.enabled) DARK.clear();
         else if (ticks % 10 == 0) scanDark(level, player);
     }
 
@@ -257,8 +263,10 @@ public final class Finder {
                 Gizmos.line(a.add(0.6, 0, 0), a.add(0, 0, 0.6), Modules.LIGHT.argb(0), 2);
             }
             if (Modules.PATH.enabled) trajectory(client, partial);
-            if (Modules.CHESTS.enabled) chests(client, partial);
         }
+        // Container markers work in multiplayer too, limited to server-synchronized
+        // block entities and entities currently tracked by the client.
+        if (Modules.CHESTS.enabled) chests(client, partial);
         if (Modules.ITEMS.enabled) items(client, partial, xray);
         if (Modules.WINGS.enabled && !client.options.getCameraType().isFirstPerson() && !player.isInvisible()) {
             Cosmetics.wings(player, partial);
