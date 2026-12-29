@@ -41,9 +41,6 @@ public final class MenuScreen extends Screen {
 
     public MenuScreen() {
         super(Component.literal("UltraVisuals"));
-        // Every visit to the premium tab goes through its window again.
-        if (isKillAuraCategory(category)) category = Modules.PREMIUM;
-        if (category.equals(Modules.PREMIUM)) category = Modules.CATEGORIES[0];
     }
 
     @Override
@@ -115,27 +112,16 @@ public final class MenuScreen extends Screen {
         }
     }
 
-    private static boolean isKillAuraCategory(String value) {
-        String normalized = value == null ? "" : value.toLowerCase(java.util.Locale.ROOT);
-        return normalized.contains("killaura") || normalized.contains("кілаура")
-                || normalized.contains("киллаура");
-    }
-
     private List<String> sidebarCategories() {
-        return java.util.Arrays.stream(Modules.CATEGORIES)
-                .filter(c -> !isKillAuraCategory(c))
-                .toList();
+        return java.util.Arrays.asList(Modules.CATEGORIES);
     }
 
     private List<Module> shown() {
         String q = query.trim().toLowerCase(java.util.Locale.ROOT);
         return Modules.ALL.stream()
                 .filter(m -> !Modules.locked(m))
-                // KillAura is always displayed in Premium, even when migrating an older config/category.
                 .filter(m -> q.isEmpty()
-                        ? (m.category.equals(category)
-                            || (m == Modules.KILLAURA && category.equals(Modules.PREMIUM)))
-                            && (m != Modules.KILLAURA || category.equals(Modules.PREMIUM))
+                        ? m.category.equals(category)
                         : Lang.t(m.name).toLowerCase(java.util.Locale.ROOT).contains(q))
                 .toList();
     }

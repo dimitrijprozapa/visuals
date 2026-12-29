@@ -8,7 +8,7 @@ public final class Modules {
     public static final String PREMIUM = "Преміум";
     /** Set once the promo code has been entered; saved in the config. */
     public static boolean premiumUnlocked;
-    // Keep feature categories here; KillAura is a module inside Premium, never a sidebar category.
+    // Feature categories shown in the sidebar.
     public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум", "Налаштування"};
 
     public static final Module BLOCK = add(new Module("block", "Підсвітка блока", "Світ", true)
@@ -167,16 +167,6 @@ public final class Modules {
             .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом")
             .choice("attack_mode", "Тип удару", "Тільки крит", "Крит + звичайний"));
 
-    /** KillAura is listed among the other modules inside the Premium tab. */
-    public static final Module KILLAURA = add(new Module("killaura", "KillAura", PREMIUM, false)
-            .slider("range", "Дальність атаки", 2.5f, 4.5f, 3.2f)
-            .flag("players", "Гравці", true)
-            .flag("mobs", "Моби", false)
-            .choice("priority", "Пріоритет цілі", "Найближча", "Найменше HP", "Ближче до прицілу")
-            .choice("rotation", "Режим повороту", "Вимкнено", "Різкий", "Плавний").preset("rotation", 2)
-            .choice("attack_mode", "Режим атаки", "Крит + звичайний", "Тільки крит")
-            .slider("switch_delay", "Затримка зміни цілі (тіки)", 0, 8, 0)
-            .flag("visible_only", "Лише видимі цілі", true));
 
     public static final Module AIM_ASSIST = add(new Module("aim_assist", "Аім асист", PREMIUM, false)
             .slider("range", "Дальність", 2, 6, 4.5f)
