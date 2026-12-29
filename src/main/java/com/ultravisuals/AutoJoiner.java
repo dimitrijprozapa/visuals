@@ -294,7 +294,7 @@ public final class AutoJoiner {
     }
 
     private static void tell(Minecraft client, String message) {
-        if (client.player != null) client.player.displayClientMessage(Component.literal(message), false);
+        if (client.player != null) client.player.sendSystemMessage(Component.literal(message));
         else UltraVisuals.LOG.info(message);
     }
 
