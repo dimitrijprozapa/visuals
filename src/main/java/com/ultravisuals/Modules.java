@@ -20,6 +20,8 @@ public final class Modules {
             .flag("players", "Гравці", true).flag("mobs", "Моби", true).slider("range", "Дальність", 8, 128, 48));
     /** Not a switch: a click on it opens the quick commands tab. */
     public static final Module COMMANDS = add(new Module("commands", "Швидкі команди", PREMIUM, false));
+    public static final Module AUTO_JOINER = add(new Module("auto_joiner", "Автоджойнер (ReallyWorld)", PREMIUM, false)
+            .slider("grief", "Номер грифа", 1, 100, 1));
     public static final Module BOX = add(new Module("box", "Box ESP", PREMIUM, false)
             .color(255, 80, 120).slider("width", "Товщина", 1, 8, 2).slider("fill", "Заливка", 0, 120, 25).flag("pulse", "Пульсація", false).fx(0, 120, 80, 255));
     public static final Module OUTLINE = add(new Module("outline", "Outline ESP (кутики)", PREMIUM, false)

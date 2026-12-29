@@ -101,6 +101,7 @@ public final class UltraVisuals implements ClientModInitializer {
                 if (client.gui.screen() == null) client.gui.setScreen(new MenuScreen());
             }
             moduleKeys(client);
+            AutoJoiner.tick(client);
             QuickCommands.tick(client);
             Freelook.tick(client, freelook.isDown() && !Freecam.active);
             boolean toggle = false;

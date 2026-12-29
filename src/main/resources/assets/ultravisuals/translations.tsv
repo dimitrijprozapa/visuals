@@ -440,3 +440,18 @@ Freecam, клавіша B (мультиплеєр)	Freecam, B key (multiplayer)	
 Режим повороту	Rotation mode	Режим поворота
 Різкий	Instant	Резкий
 Плавний	Smooth	Плавный
+Автоджойнер (ReallyWorld)	AutoJoiner (ReallyWorld)	Автоджойнер (ReallyWorld)
+Номер грифа	Grief server number	Номер грифа
+AutoJoiner:	AutoJoiner:	AutoJoiner:
+AutoJoiner: очікую компас ReallyWorld…	AutoJoiner: waiting for the ReallyWorld compass…	AutoJoiner: ожидаю компас ReallyWorld…
+AutoJoiner: підключено до лобі. Якщо сервер просить /login або перевірку — заверши їх вручну.	AutoJoiner: connected to the lobby. Complete any /login or verification manually.	AutoJoiner: подключено к лобби. Если сервер просит /login или проверку — заверши их вручную.
+Не вдалося підключитися до ReallyWorld. Перевір версію Minecraft та адресу сервера.	Could not connect to ReallyWorld. Check your Minecraft version and the server address.	Не удалось подключиться к ReallyWorld. Проверь версию Minecraft и адрес сервера.
+Не знайшов компас у лобі. Заверши вхід на сервері, потім вимкни й увімкни AutoJoiner.	Could not find the lobby compass. Finish joining the server, then toggle AutoJoiner off and on.	Не нашёл компас в лобби. Заверши вход на сервере, затем выключи и включи AutoJoiner.
+Меню вибору режиму ReallyWorld не відкрилося. Спробуй ще раз із лобі.	The ReallyWorld mode selector did not open. Try again from the lobby.	Меню выбора режима ReallyWorld не открылось. Попробуй ещё раз из лобби.
+Список грифів не відкрився. Автовибір зупинено без додаткових дій.	The Grief list did not open. Auto-selection stopped without further actions.	Список грифов не открылся. Автовыбор остановлен без дополнительных действий.
+Не знайшов пункт «Гриф» у меню ReallyWorld. Перевір меню вручну; номер грифа можна змінити в налаштуваннях.	Could not find the Grief option in the ReallyWorld menu. Check the menu manually; you can change the Grief number in settings.	Не нашёл пункт «Гриферский режим» в меню ReallyWorld. Проверь меню вручную; номер грифа можно изменить в настройках.
+Не знайшов гриф №	Could not find Grief #	Не нашёл гриф №
+ у списку. Нічого іншого не вибирав.	 in the list. No other entry was selected.	 в списке. Другие пункты не выбирались.
+AutoJoiner: надіслав вибір грифа №	AutoJoiner: selected Grief #	AutoJoiner: отправлен выбор грифа №
+. Очікую перехід сервера.	. Waiting for the server to transfer you.	. Ожидаю переход сервера.
+AutoJoiner працює з головного меню або в лобі ReallyWorld (mc.reallyworld.me).	AutoJoiner runs from the main menu or the ReallyWorld lobby (mc.reallyworld.me).	AutoJoiner работает из главного меню или в лобби ReallyWorld (mc.reallyworld.me).
