@@ -6,10 +6,10 @@ import java.util.List;
 public final class Modules {
     public static final List<Module> ALL = new ArrayList<>();
     public static final String PREMIUM = "Преміум";
-    public static final String KILLAURA_CATEGORY = "Кілаура";
     /** Set once the promo code has been entered; saved in the config. */
     public static boolean premiumUnlocked;
-    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум", KILLAURA_CATEGORY, "Налаштування"};
+    // Keep feature categories here; KillAura is a module inside Premium, never a sidebar category.
+    public static final String[] CATEGORIES = {"Світ", "Сутності", "Ефекти", "HUD", "Руки", "Графіка", "Стилі", "Конфіги", "Преміум", "Налаштування"};
 
     public static final Module BLOCK = add(new Module("block", "Підсвітка блока", "Світ", true)
             .color(90, 200, 255).slider("width", "Товщина", 1, 8, 2.5f).slider("fill", "Заливка", 0, 120, 35).fx(0, 190, 90, 255));
@@ -167,8 +167,8 @@ public final class Modules {
             .choice("targets", "Кого бити", "Тільки мобів", "Усіх під прицілом")
             .choice("attack_mode", "Тип удару", "Тільки крит", "Крит + звичайний"));
 
-    /** Separate Premium KillAura page; attack timing still respects Minecraft's vanilla cooldown. */
-    public static final Module KILLAURA = add(new Module("killaura", "KillAura", KILLAURA_CATEGORY, false)
+    /** KillAura is listed among the other modules inside the Premium tab. */
+    public static final Module KILLAURA = add(new Module("killaura", "KillAura", PREMIUM, false)
             .slider("range", "Дальність атаки", 2.5f, 4.5f, 3.2f)
             .flag("players", "Гравці", true)
             .flag("mobs", "Моби", false)
@@ -249,7 +249,7 @@ public final class Modules {
     }
 
     public static boolean locked(Module m) {
-        return !premiumUnlocked && (m.category.equals(PREMIUM) || m.category.equals(KILLAURA_CATEGORY));
+        return !premiumUnlocked && m.category.equals(PREMIUM);
     }
 
     private static Module add(Module m) {

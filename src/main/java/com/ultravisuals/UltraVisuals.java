@@ -131,11 +131,11 @@ public final class UltraVisuals implements ClientModInitializer {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (level.isClientSide() && player == Minecraft.getInstance().player && !player.isSpectator()
                     && player.getItemInHand(hand).getItem() instanceof BlockItem) {
-                var pos = hit.getBlockPos().relative(hit.getDirection());
-                if (level.getBlockState(pos).isAir()) {
-                    var block = ((BlockItem) player.getItemInHand(hand).getItem()).getBlock();
-                    NewFx.placed((ClientLevel) level, pos, block.defaultBlockState());
-                }
+                var clickedPos = hit.getBlockPos();
+                var adjacentPos = clickedPos.relative(hit.getDirection());
+                var targetPos = level.getBlockState(clickedPos).canBeReplaced() ? clickedPos : adjacentPos;
+                var block = ((BlockItem) player.getItemInHand(hand).getItem()).getBlock();
+                NewFx.expectPlacement((ClientLevel) level, targetPos, block.defaultBlockState());
             }
             return InteractionResult.PASS; // never changes the click itself
         });

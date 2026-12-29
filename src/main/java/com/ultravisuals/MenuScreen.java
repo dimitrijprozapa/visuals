@@ -42,7 +42,8 @@ public final class MenuScreen extends Screen {
     public MenuScreen() {
         super(Component.literal("UltraVisuals"));
         // Every visit to the premium tab goes through its window again.
-        if (category.equals(Modules.PREMIUM) || category.equals(Modules.KILLAURA_CATEGORY)) category = Modules.CATEGORIES[0];
+        if (isKillAuraCategory(category)) category = Modules.PREMIUM;
+        if (category.equals(Modules.PREMIUM)) category = Modules.CATEGORIES[0];
     }
 
     @Override
@@ -114,11 +115,27 @@ public final class MenuScreen extends Screen {
         }
     }
 
+    private static boolean isKillAuraCategory(String value) {
+        String normalized = value == null ? "" : value.toLowerCase(java.util.Locale.ROOT);
+        return normalized.contains("killaura") || normalized.contains("кілаура")
+                || normalized.contains("киллаура");
+    }
+
+    private List<String> sidebarCategories() {
+        return java.util.Arrays.stream(Modules.CATEGORIES)
+                .filter(c -> !isKillAuraCategory(c))
+                .toList();
+    }
+
     private List<Module> shown() {
         String q = query.trim().toLowerCase(java.util.Locale.ROOT);
         return Modules.ALL.stream()
                 .filter(m -> !Modules.locked(m))
-                .filter(m -> q.isEmpty() ? m.category.equals(category)
+                // KillAura is always displayed in Premium, even when migrating an older config/category.
+                .filter(m -> q.isEmpty()
+                        ? (m.category.equals(category)
+                            || (m == Modules.KILLAURA && category.equals(Modules.PREMIUM)))
+                            && (m != Modules.KILLAURA || category.equals(Modules.PREMIUM))
                         : Lang.t(m.name).toLowerCase(java.util.Locale.ROOT).contains(q))
                 .toList();
     }
@@ -160,12 +177,12 @@ public final class MenuScreen extends Screen {
 
         g.text(font, "UltraVisuals", left + 10, top + 12, accent);
         int cy = top + 32;
-        for (String c : Modules.CATEGORIES) {
+        for (String c : sidebarCategories()) {
             boolean active = c.equals(category) && query.isEmpty();
             boolean hover = in(mouseX, mouseY, left + 6, cy, 80, ROW);
             if (active || hover) Hud.round(g, left + 6, cy, 80, ROW - 2, active ? 0xFF2A2A44 : 0xFF1C1C2C);
             if (active) g.fill(left + 6, cy + 3, left + 8, cy + ROW - 5, accent);
-            boolean premium = c.equals(Modules.PREMIUM) || c.equals(Modules.KILLAURA_CATEGORY);
+            boolean premium = c.equals(Modules.PREMIUM);
             g.text(font, premium ? (Modules.premiumUnlocked ? "★ " : "☆ ") + Lang.t(c) : Lang.t(c), left + 12, cy + 5,
                     active ? accent : premium ? 0xFFFFD050 : 0xFFB0B0C0);
             cy += ROW;
@@ -278,15 +295,10 @@ public final class MenuScreen extends Screen {
             }
         }
         int cy = top + 32;
-        for (String c : Modules.CATEGORIES) {
+        for (String c : sidebarCategories()) {
             if (in(mx, my, left + 6, cy, 80, ROW)) {
-                if (c.equals(Modules.PREMIUM) && (!category.equals(c) || !query.isEmpty())) {
+                if (c.equals(Modules.PREMIUM) && !Modules.premiumUnlocked) {
                     unlockDestination = Modules.PREMIUM;
-                    ask(true);
-                    return true;
-                }
-                if (c.equals(Modules.KILLAURA_CATEGORY) && !Modules.premiumUnlocked) {
-                    unlockDestination = Modules.KILLAURA_CATEGORY;
                     ask(true);
                     return true;
                 }

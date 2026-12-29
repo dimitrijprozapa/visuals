@@ -8,7 +8,8 @@
     "CameraMixin",
     "EntityTurnMixin",
     "TotemPopMixin",
-    "CobwebMixin"
+    "CobwebMixin",
+    "BlockPlacementMixin"
   ],
   "injectors": {
     "defaultRequire": 0

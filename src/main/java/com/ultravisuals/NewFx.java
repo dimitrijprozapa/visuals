@@ -8,6 +8,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,6 +28,8 @@ public final class NewFx {
     }
 
     private static final Map<Integer, Flight> FLIGHTS = new HashMap<>();
+    private record PendingPlacement(ClientLevel level, Block block, long expiresAt) {}
+    private static final Map<BlockPos, PendingPlacement> PENDING_PLACEMENTS = new HashMap<>();
     private static final Random RANDOM = new Random();
     private static ClientLevel lastLevel;
     private static double peak;
@@ -38,10 +41,13 @@ public final class NewFx {
         LocalPlayer p = client.player;
         if (level != lastLevel) {
             FLIGHTS.clear();
+            PENDING_PLACEMENTS.clear();
             airborne = false;
             lastLevel = level;
         }
         if (level == null || p == null || client.isPaused()) return;
+        PENDING_PLACEMENTS.entrySet().removeIf(entry -> entry.getValue().level() != level
+                || level.getGameTime() > entry.getValue().expiresAt());
         flights(level);
         landing(p);
         double speed = Math.hypot(p.getX() - p.xo, p.getZ() - p.zo);
@@ -116,8 +122,26 @@ public final class NewFx {
         }
     }
 
-    /** A few pieces jump out around a block that was just placed. */
-    static void placed(ClientLevel level, BlockPos pos, BlockState state) {
+    /** Remember a local placement attempt; no particles are shown until the server confirms it. */
+    static void expectPlacement(ClientLevel level, BlockPos pos, BlockState expected) {
+        if (!Modules.BLOCKFX.enabled || expected.isAir()) return;
+        BlockPos key = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
+        PENDING_PLACEMENTS.put(key, new PendingPlacement(level, expected.getBlock(), level.getGameTime() + 20));
+    }
+
+    /** Called after the server's block update has been applied on the client. */
+    public static void confirmPlacement(BlockPos pos, BlockState serverState) {
+        Minecraft client = Minecraft.getInstance();
+        ClientLevel level = client.level;
+        PendingPlacement pending = PENDING_PLACEMENTS.remove(pos);
+        if (pending == null || level == null || pending.level() != level || !Modules.BLOCKFX.enabled) return;
+        if (!serverState.isAir() && serverState.getBlock() == pending.block()) {
+            placed(level, pos, serverState);
+        }
+    }
+
+    /** A few pieces jump out around a block only after authoritative confirmation. */
+    private static void placed(ClientLevel level, BlockPos pos, BlockState state) {
         if (!Modules.BLOCKFX.enabled || state.isAir()) return;
         ring(level, state, new Vec3(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5), 0.6,
                 Math.round(Modules.BLOCKFX.get("count") * 0.6f * Perf.scale));
