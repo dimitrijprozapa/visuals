@@ -1,0 +1,6 @@
+Input: libs/ultravisuals.jar
+Gradle task: gradle build
+Output: build/libs/UltraVisuals-26.2.jar
+Java for GitHub workflow: 25
+Gradle for GitHub workflow: 9.5.1
+Note: packaging of a prepared binary JAR; not a full source recompilation.

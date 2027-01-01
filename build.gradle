@@ -1,29 +1,26 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
-}
-version = project.mod_version
-group = 'com.ultravisuals'
-base { archivesName = 'ultravisuals' }
-
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-}
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': inputs.properties.version }
-}
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(25) }
-}
-tasks.withType(JavaCompile).configureEach {
-    options.release = 25
-    options.encoding = 'UTF-8'
+    id 'base'
 }
 
-// The anime totem must live only in the optional resource pack. A leftover copy from an old
-// version would replace the totem inside the mod itself, so it never goes into the jar.
-processResources {
-    exclude 'assets/minecraft/textures/item/totem_of_undying.png'
+// This project packages the supplied compiled UltraVisuals mod JAR.
+// The original Java source files were not included in the uploaded JAR.
+def inputModJar = layout.projectDirectory.file('libs/ultravisuals.jar')
+
+tasks.register('buildMod', Copy) {
+    group = 'build'
+    description = 'Copies the prepared UltraVisuals Fabric mod into build/libs.'
+
+    from(inputModJar)
+    into(layout.buildDirectory.dir('libs'))
+    rename { 'UltraVisuals-26.2.jar' }
+
+    doFirst {
+        if (!inputModJar.asFile.isFile()) {
+            throw new GradleException("Missing input mod: ${inputModJar.asFile}")
+        }
+    }
+}
+
+tasks.named('build') {
+    dependsOn(tasks.named('buildMod'))
 }
